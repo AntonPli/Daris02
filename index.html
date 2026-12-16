@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daris – Dein Event Planer</title>
+<meta name="claude:search" content="Vorstellung von Daris, einer Event-Planer-Website/App mit Fahrgemeinschaften. Funktionierender Prototyp: Events erstellen, Einladungslisten, Fahrgemeinschaften mit Nachrichten und Bewertungen, Partys und Treffen inserieren, Tickets kaufen (Demo ohne echte Zahlung), Events und Mitfahrten bewerten, mit drei Preisvarianten (Basis, Plus, Veranstalter), dazu eine Startseite und eigene Unterseiten zu Ablauf, Vorteilen, Besonderem, Rechtsform UG und Team in lila Design. Navigation über ein Drei-Striche-Menü.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@300;600;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12024b;--deep:#1d0170;--vio:#3705a4;--bright:#8d12e7;--lav:#d9b8ff;--bg:#f6f0ff;--surface:#fff;--text:#1d0a45;--muted:#5d4a8a;--line:#dccbf7;--accent:#8d12e7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e0238;--surface:#1b0a5a;--text:#f3eaff;--muted:#bba6e6;--line:#2f1b80;--accent:#c78bff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e0238;--surface:#1b0a5a;--text:#f3eaff;--muted:#bba6e6;--line:#2f1b80;--accent:#c78bff;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:1.05rem/1.6 Figtree,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ink)}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;margin:0}
+h1:focus{outline:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--ink);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font:800 1.3rem "Bricolage Grotesque",sans-serif}
+.mb{width:40px;height:40px;padding:0;border:1px solid rgba(217,184,255,.35);border-radius:12px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:background .2s,border-color .2s}
+.mb:hover{background:rgba(255,255,255,.16)}
+.mb[aria-expanded="true"]{background:var(--bright);border-color:var(--bright)}
+.mb i{display:block;height:2px;border-radius:2px;background:#fff;transition:transform .25s,opacity .2s,width .2s}
+.mb i:nth-child(1),.mb i:nth-child(3){width:18px}
+.mb i:nth-child(2){width:11px}
+.mb:hover i:nth-child(2){width:18px}
+.mb[aria-expanded="true"] i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.mb[aria-expanded="true"] i:nth-child(2){opacity:0;width:18px}
+.mb[aria-expanded="true"] i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.menu{position:fixed;z-index:25;top:calc(env(safe-area-inset-top,0px) + 70px);right:16px;width:min(268px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;padding:8px;border-radius:20px;background:rgba(18,2,75,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(217,184,255,.25);box-shadow:0 24px 48px -12px rgba(5,0,30,.7);transform-origin:top right;animation:pop .18s ease both}
+.menu[hidden],.view[hidden]{display:none}
+.menu a{display:block;padding:9px 14px;border-radius:12px;color:#fff;text-decoration:none;font:600 .95rem Figtree,system-ui,sans-serif}
+.menu a:hover{background:rgba(255,255,255,.1)}
+.menu a[aria-current="page"]{background:var(--bright)}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){.menu{animation:none}.mb i{transition:none}html{scroll-behavior:auto}}
+.hero,.ph{background:radial-gradient(70% 90% at 85% 0%,rgba(141,18,231,.6),transparent 70%),var(--ink);color:#fff}
+.hero{padding:48px 0 56px}
+.hero .wrap{display:grid;gap:36px;align-items:center}
+@media(min-width:860px){.hero .wrap{grid-template-columns:1.1fr .9fr;gap:56px}}
+h1{font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.hero h1{font-size:clamp(2.3rem,8vw,4.2rem);margin-bottom:20px}
+h1 b{color:#c78bff}
+.lead{max-width:32rem;margin:0 0 24px;color:#eadcff;font-size:1.1rem}
+.btn{display:inline-block;background:#fff;color:var(--vio);font-weight:600;text-decoration:none;padding:13px 26px;border-radius:999px}
+.btn:hover{background:var(--lav)}
+.card{background:#fff;color:#1d0a45;border-radius:24px;padding:24px}
+.tag{display:inline-block;background:#efe3ff;color:#3705a4;font-size:.8rem;font-weight:600;padding:3px 12px;border-radius:999px}
+.card h2{font-size:1.5rem;margin:10px 0 12px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 16px;font-size:.95rem}
+.card dt{color:#6a559a}.card dd{margin:0;font-weight:600}
+.guests{display:flex;align-items:center;margin:0 0 16px;font-size:.9rem;color:#6a559a}
+.guests i{width:32px;height:32px;margin-right:-8px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;font:600 .8rem Figtree,sans-serif;color:#fff;font-style:normal}
+.guests span{margin-left:16px}
+.card h3{font-size:1rem;padding-bottom:6px}
+.card .ride{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #e6d9fb}
+.card .ride p{margin:0;line-height:1.4;font-size:.92rem;color:#6a559a}
+.card .ride strong{display:block;font-size:1rem;color:#1d0a45}
+.star{color:#a85a00;font-weight:600}
+.card .ride button{flex:none;font:600 .9rem Figtree,sans-serif;background:var(--vio);color:#fff;border:2px solid var(--vio);padding:8px 16px;border-radius:999px;cursor:pointer}
+.card .ride button[aria-pressed="true"]{background:#fff;color:var(--vio)}
+.bento{display:grid;gap:14px;padding:20px 20px 56px}
+@media(min-width:760px){.bento{grid-template-columns:repeat(12,1fr)}.a,.d{grid-column:span 7}.b,.c{grid-column:span 5}.e{grid-column:span 12}}
+.tile{display:block;border-radius:24px;padding:28px;text-decoration:none}
+.tile h2{font-size:1.5rem;font-weight:800;margin-bottom:8px}
+.tile p{margin:0}
+.more{display:inline-block;margin-top:16px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.a{background:var(--deep);color:#fff}
+.b{background:var(--bright);color:#fff}
+.c{background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.c p{color:var(--muted)}
+.d{background:var(--ink);color:#fff}
+.a p,.d p{color:#cdb6f3}
+.e{background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.e ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 22px;font:600 1.15rem "Bricolage Grotesque",sans-serif;color:var(--muted)}
+.ph{padding:32px 0 44px}
+.crumb{display:inline-block;margin-bottom:22px;color:var(--lav);font-size:.95rem}
+.ph h1{font-size:clamp(2.4rem,9vw,3.8rem);margin-bottom:10px}
+.ph p{margin:0;max-width:34rem;color:#eadcff;font-size:1.1rem}
+.body{padding-top:20px;padding-bottom:56px}
+.items{list-style:none;counter-reset:s;margin:0;padding:0}
+.item{display:grid;gap:8px 40px;padding:26px 0;border-bottom:1px solid var(--line)}
+@media(min-width:700px){.item{grid-template-columns:280px 1fr}}
+.item h2{font-size:1.4rem;font-weight:800}
+.item p{margin:0;color:var(--muted);font-size:1.1rem;max-width:36rem}
+.count .item h2::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;margin-right:12px;border-radius:50%;background:var(--accent);color:var(--bg);font-size:.95rem;vertical-align:middle}
+.teamg{list-style:none;margin:26px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.teamg li{display:grid;gap:14px;padding:22px;border:1px solid var(--line);border-radius:24px;background:var(--surface);font:600 1.25rem "Bricolage Grotesque",sans-serif}
+.teamg i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--bright);color:#fff;font-style:normal;font-weight:800;font-size:1.4rem}
+.note{margin:22px 0 0;color:var(--muted)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:40px}
+.pager a{padding:12px 22px;border:1px solid var(--line);border-radius:999px;color:var(--text);text-decoration:none;font-weight:600}
+.pager a:last-child:not(:first-child),.pager a.nx{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+footer{background:var(--ink);color:var(--lav);padding:32px 0}
+footer .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+footer p{margin:0;font-size:.95rem}
+.btn.ghost{background:transparent;color:#fff;border:2px solid var(--lav);padding:11px 24px}
+.btn.ghost:hover{background:rgba(217,184,255,.18)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:24px;margin-bottom:14px}
+.box h2{font-size:1.5rem;margin:8px 0 12px}.box h3{font-size:1.15rem;margin-bottom:12px}
+.mut{color:var(--muted);margin:0 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;padding-bottom:18px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools .chips{margin:0}
+.chip{font:600 .9rem Figtree,sans-serif;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+button.chip{cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.b1,.b2{font:600 .95rem Figtree,sans-serif;padding:10px 20px;border-radius:999px;cursor:pointer;border:2px solid var(--accent)}
+.b1{background:var(--accent);color:var(--bg)}
+.b2{background:transparent;color:var(--text);border-color:var(--line)}
+.evl{display:grid;gap:14px}
+@media(min-width:700px){.evl{grid-template-columns:1fr 1fr}}
+.ev{display:grid;gap:4px;text-align:left;padding:22px;border-radius:24px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.ev strong{font:800 1.3rem "Bricolage Grotesque",sans-serif}
+.ev:hover{border-color:var(--accent)}
+.ev .tag{justify-self:start}
+.form{display:grid;gap:14px}
+.form label{display:grid;gap:4px;font-weight:600;font-size:.95rem}
+input,select,textarea{font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--text);width:100%}
+.form button{justify-self:start}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0 0 12px}
+.dl dt{color:var(--muted)}.dl dd{margin:0;font-weight:600}
+.ride{border-top:1px solid var(--line);padding:16px 0}
+.rh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:4px}
+.bdg{font-size:.85rem;font-weight:600;color:var(--muted)}.bdg.ok{color:var(--accent)}
+.rate,.send{display:grid;gap:10px;margin-top:12px}
+.send{grid-template-columns:1fr auto}
+.stars{display:flex;gap:4px}
+.stars button{font-size:1.7rem;line-height:1;background:none;border:0;cursor:pointer;color:var(--muted);opacity:.5}
+.stars button.on{color:#e8a200;opacity:1}
+.msgs{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+.msgs li.me{color:var(--accent)}
+a.b1{display:inline-block;text-decoration:none}
+.plans{display:grid;gap:14px;margin-top:6px}
+@media(min-width:860px){.plans{grid-template-columns:repeat(3,1fr)}}
+.pl{display:flex;flex-direction:column;gap:10px;border-radius:24px;padding:28px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+.pl h2{font-size:1.6rem;font-weight:800}
+.pl .ps{margin:0;color:var(--muted)}
+.pl .pp{margin:6px 0}.pl .pp b{font:800 2.2rem "Bricolage Grotesque",sans-serif}
+.pl ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;flex:1}
+.pl li{padding-left:26px;position:relative}
+.pl li::before{content:"";position:absolute;left:2px;top:.5em;width:11px;height:6px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
+.pl button,.pl a{align-self:flex-start}
+.pl.plus{background:var(--bright);border-color:var(--bright);color:#fff}
+.pl.plus .ps{color:#f1e4ff}
+.pl.veranstalter{background:var(--ink);border-color:var(--ink);color:#fff}
+.pl.veranstalter .ps{color:var(--lav)}
+.pl.plus .b1{background:#fff;color:var(--vio);border-color:#fff}
+.pl.veranstalter .b1{background:var(--bright);border-color:var(--bright);color:#fff}
+.pl.plus .b2,.pl.veranstalter .b2{color:#fff;border-color:rgba(255,255,255,.5)}
+.f{background:var(--vio);color:#fff}
+.f p{color:#e3d0ff}
+@media(min-width:760px){.f{grid-column:span 12}}
+.mini{display:grid;gap:10px;margin-top:16px}
+@media(min-width:620px){.mini{grid-template-columns:repeat(3,1fr)}}
+.mini span{display:block;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.12)}
+.mini b{display:block;font:800 1.1rem "Bricolage Grotesque",sans-serif}
+.mini small{color:#e3d0ff;font-size:.92rem}
+a.b2{display:inline-block;text-decoration:none}
+.hero h1.daris{display:grid;font-size:1rem;margin:0 0 28px;letter-spacing:0;line-height:1;--L:clamp(3rem,12vw,4.6rem)}
+.daris span{display:flex;align-items:baseline;padding:2px 0 6px;border-bottom:1px solid rgba(217,184,255,.18);font:300 clamp(1.5rem,6.2vw,2.5rem)/1.1 "Bricolage Grotesque",sans-serif;color:var(--lav);animation:dr .65s cubic-bezier(.2,.7,.2,1) both}
+.daris span:last-child{border-bottom:0}
+.daris span:nth-child(2){animation-delay:.1s}.daris span:nth-child(3){animation-delay:.2s}.daris span:nth-child(4){animation-delay:.3s}.daris span:nth-child(5){animation-delay:.4s}
+.daris b{display:inline-block;width:.9em;margin-right:.12em;text-align:center;font:800 var(--L)/1 "Bricolage Grotesque",sans-serif;background:linear-gradient(180deg,#fff 15%,#c78bff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 16px rgba(199,139,255,.45))}
+@keyframes dr{from{opacity:0;transform:translateX(-18px)}}
+@media(prefers-reduced-motion:reduce){.daris span{animation:none}}
+:root{--black:#1d0170}
+
+.d{background:var(--ink)}
+footer{background:var(--ink)}
+
+.ins{background:var(--black);color:#fff;padding:56px 0}
+.ins h2{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:800;line-height:1.08;max-width:36rem;margin-bottom:12px}
+.ins p{max-width:34rem;color:#cfc3e8;margin:0 0 28px}
+.isteps{list-style:none;margin:0 0 30px;padding:0;display:grid;gap:18px}
+@media(min-width:760px){.isteps{grid-template-columns:repeat(3,1fr);gap:28px}}
+.isteps li{padding-top:14px;border-top:2px solid rgba(255,255,255,.22);font:600 1.15rem "Bricolage Grotesque",sans-serif}
+.isteps b{display:block;color:#c78bff;font:600 .9rem Figtree,sans-serif;margin-bottom:4px}
+.isteps span{display:block;margin-top:4px;font:400 .95rem Figtree,sans-serif;color:#cfc3e8}
+.sec{padding-top:8px;padding-bottom:56px}
+.sec h2{font-size:clamp(1.6rem,4.5vw,2.2rem);font-weight:800;margin:44px 0 18px}
+.kinds{display:grid;gap:18px}
+@media(min-width:760px){.kinds{grid-template-columns:repeat(4,1fr);gap:24px}}
+.kinds a{display:block;padding-top:16px;border-top:3px solid var(--accent);text-decoration:none;color:var(--text)}
+.kinds h3{font-size:1.25rem}
+.kinds p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+.two{display:grid;gap:14px}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.two div{padding:24px;border-radius:24px;background:var(--black);color:#fff}
+.two h3{font-size:1.3rem;margin-bottom:6px}
+.two p{margin:0;color:#cfc3e8}
+details{border-top:1px solid var(--line);padding:14px 0}
+details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font:600 1.1rem "Bricolage Grotesque",sans-serif}
+details p{margin:8px 0 0;color:var(--muted)}
+.cta{margin-top:44px;padding:32px;border-radius:24px;background:var(--black);color:#fff;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}
+.cta h2{margin:0;font-size:1.6rem}
+.hr{display:flex;align-items:center;gap:10px}
+.login{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:12px;background:#fff;color:var(--vio);font:600 .92rem Figtree,sans-serif;text-decoration:none;white-space:nowrap}
+.login:hover{background:var(--lav)}
+.login.on{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(217,184,255,.35);padding:0 12px 0 5px}
+.login.on:hover{background:rgba(255,255,255,.16)}
+.login i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bright);color:#fff;font:800 .85rem Figtree,sans-serif;font-style:normal}
+.login span{max-width:90px;overflow:hidden;text-overflow:ellipsis}
+.ov{position:fixed;inset:0;z-index:60;background:rgba(10,0,40,.6);display:grid;place-items:center;padding:20px}
+.dlg{background:var(--surface);color:var(--text);border-radius:24px;padding:26px;max-width:380px;width:100%}
+.dlg h2{font-size:1.4rem;margin-bottom:8px}
+.tk{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--text);font:inherit}
+button.tk{cursor:pointer}
+.tk .mut{display:block;margin:0}
+footer a{color:#fff;text-underline-offset:3px}
+@media(min-width:760px){.f{grid-column:span 7}}
+@media(min-width:620px){.mini{grid-template-columns:1fr}}
+@media(min-width:1000px){.mini{grid-template-columns:repeat(3,1fr)}}
+#road{position:fixed;z-index:5;right:6px;top:calc(env(safe-area-inset-top,0px) + 76px);bottom:14px;width:34px;pointer-events:none}
+#road::before{content:"";position:absolute;inset:0 3px;border-radius:12px;background:var(--line);opacity:.7}
+#road::after{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:2px;margin-left:-1px;background:repeating-linear-gradient(180deg,var(--bg) 0 8px,transparent 8px 18px)}
+#car{position:absolute;z-index:2;left:3px;top:0;width:28px;height:48px;overflow:visible;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform}
+#car.grab{cursor:grabbing}
+@media(max-width:700px){#road{width:22px;right:0}#road::before{inset:0 1px}#car{width:20px;height:34px;left:1px}}
+.hero h1.daris{--T:clamp(2.7rem,10.5vw,3.8rem);margin-bottom:30px}
+.daris span{align-items:center;gap:16px;padding:0;margin-bottom:10px;border-bottom:0;font:300 clamp(1.6rem,6.4vw,2.6rem)/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:.01em}
+.daris span:last-child{margin-bottom:0}
+.daris b{display:grid;place-items:center;flex:none;width:var(--T);height:var(--T);margin:0;border-radius:14px;background:var(--bright);-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;font:800 calc(var(--T)*.62)/1 "Bricolage Grotesque",sans-serif;letter-spacing:0}
+.chat .msgs{max-height:260px;overflow:auto;margin:12px 0 8px;padding:4px;display:flex;flex-direction:column;gap:8px}
+.msgs li{max-width:85%;padding:8px 12px;border-radius:16px;background:var(--bg);border:1px solid var(--line);align-self:flex-start;display:grid;gap:2px}
+.msgs li.me{align-self:flex-end;background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.msgs li.mut{align-self:center;background:none;border:0;max-width:100%}
+.msgs .mh{font-size:.78rem;opacity:.8}
+.msgs .mt{white-space:pre-wrap;word-break:break-word}
+.msgs .mx{justify-self:end;background:none;border:0;color:inherit;font:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer;opacity:.8;padding:0}
+.send textarea{resize:none;min-height:44px}
+.fb{margin-top:12px;padding:16px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.fb p{margin:6px 0}
+.dist{display:grid;gap:4px;margin:8px 0 12px}
+.dr{display:grid;grid-template-columns:34px 1fr 22px;gap:8px;align-items:center;font-size:.85rem}
+.dbar{display:block;height:8px;border-radius:6px;background:var(--line);overflow:hidden}
+.dbar i{display:block;height:100%;background:#e8a200}
+.fbl{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.fbl p{margin:2px 0 0;color:var(--muted)}
+#car{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="m" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#8d12e7"/><path fill="#fff" fill-rule="evenodd" d="M17 12H31A16 16 0 0 1 31 44H17ZM24 19H31A9 9 0 0 1 31 37H24Z"/><circle cx="30" cy="28" r="3.4" fill="#fff"/><path d="M17 54H47" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 6"/></symbol></svg>
+<div id="road" aria-hidden="true"><svg id="car" viewBox="0 0 28 48" width="28" height="48"><rect x="-10" y="-6" width="48" height="60" fill="transparent"/><rect x="0" y="8" width="4" height="9" rx="2" fill="#12024b"/><rect x="24" y="8" width="4" height="9" rx="2" fill="#12024b"/><rect x="0" y="30" width="4" height="9" rx="2" fill="#12024b"/><rect x="24" y="30" width="4" height="9" rx="2" fill="#12024b"/><rect x="3" y="2" width="22" height="44" rx="9" fill="#8d12e7"/><rect x="7" y="9" width="14" height="6" rx="2" fill="#d9b8ff"/><rect x="8" y="17" width="12" height="10" rx="3" fill="#6a0fd0"/><rect x="7" y="29" width="14" height="8" rx="2.5" fill="#d9b8ff"/><rect x="6" y="42" width="5" height="3" rx="1.5" fill="#ffe27a"/><rect x="17" y="42" width="5" height="3" rx="1.5" fill="#ffe27a"/><rect x="6" y="3" width="5" height="2.5" rx="1" fill="#ff5a6a"/><rect x="17" y="3" width="5" height="2.5" rx="1" fill="#ff5a6a"/></svg></div>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#start"><svg width="36" height="36" aria-hidden="true"><use href="#m"/></svg>Daris</a>
+    <div class="hr"><a class="login" id="hlogin" href="#app">Anmelden</a><button class="mb" id="mb" type="button" aria-label="Menü" aria-expanded="false" aria-controls="mn"><i></i><i></i><i></i></button></div>
+  </div>
+</header>
+<nav class="menu" id="mn" aria-label="Hauptmenü" hidden>
+  <a href="#start">Startseite</a><a href="#app">Daris App</a><a href="#freunde">Freunde</a><a href="#preise">Preise</a><a href="#ablauf">Ablauf</a><a href="#vorteile">Vorteile</a><a href="#besonderes">Besonderes</a><a href="#team">Team</a><a href="#einstellungen">Einstellungen</a>
+</nav>
+
+<main>
+<div class="view" id="v-start">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1 class="daris" tabindex="-1" aria-label="Daris: Dein Abend Rundherum Ideal Strukturiert"><span aria-hidden="true"><b>D</b>ein</span><span aria-hidden="true"><b>A</b>bend</span><span aria-hidden="true"><b>R</b>undherum</span><span aria-hidden="true"><b>I</b>deal</span><span aria-hidden="true"><b>S</b>trukturiert</span></h1>
+        <p class="lead">Daris ist deine Website und App für Events aller Art. Du siehst, wer kommt, bildest Fahrgemeinschaften und bewertest danach Event und Mitfahrt.</p>
+        <a class="btn" href="#app">Daris App ausprobieren</a> <a class="btn ghost" href="#ablauf">So funktioniert Daris</a><p class="lead" id="stat" style="margin:18px 0 0;font-size:.95rem"></p>
+      </div>
+      <div class="card">
+        <span class="tag">Beispiel-Event</span>
+        <h2>Sommerfest am Stadtpark</h2>
+        <dl><dt>Standort</dt><dd>Stadtpark, Haupteingang</dd><dt>Uhrzeit</dt><dd>Samstag, 20:00 Uhr</dd><dt>Eintritt</dt><dd>8 €</dd></dl>
+        <div class="guests"><i style="background:#8d12e7">M</i><i style="background:#3705a4">J</i><i style="background:#6a0fd0">L</i><i style="background:#1d0170">T</i><span>Eingeladen: 16 Personen</span></div>
+        <h3>Fahrgemeinschaften</h3>
+        <div class="ride" data-seats="3"><p><strong>Jonas, Abfahrt 19:15</strong><span class="star">★ 4,9</span> (31 Bewertungen)<br><span class="seats" aria-live="polite">3 Plätze frei</span></p><button type="button" aria-pressed="false">Mitfahren</button></div>
+        <div class="ride" data-seats="1"><p><strong>Lea, Abfahrt 19:30</strong><span class="star">★ 4,7</span> (12 Bewertungen)<br><span class="seats" aria-live="polite">1 Platz frei</span></p><button type="button" aria-pressed="false">Mitfahren</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap bento">
+    <a class="tile a" href="#ablauf"><h2>Ablauf</h2><p>Vom Event zur Mitfahrgelegenheit in fünf Schritten.</p><span class="more">Mehr erfahren</span></a>
+    <a class="tile b" href="#vorteile"><h2>Vorteile</h2><p>Weniger Kosten, neue Kontakte und ein sicherer Heimweg.</p><span class="more">Mehr erfahren</span></a>
+    <a class="tile c" href="#besonderes"><h2>Besonderes</h2><p>Übersichtlich, nachvollziehbar und digital.</p><span class="more">Mehr erfahren</span></a>
+    
+    <a class="tile f" href="#preise"><h2>Preise</h2><p>Kostenlos starten oder mit Plus und Veranstalter mehr bekommen.</p><div class="mini"><span><b>Basis</b><small>0 €, bis zu 3 eigene Events</small></span><span><b>Plus</b><small>2,99 € pro Monat, unbegrenzt Events</small></span><span><b>Veranstalter</b><small>19,99 € pro Monat, Events hervorheben</small></span></div><span class="more">Alle Varianten ansehen</span></a>
+    <a class="tile e" href="#team"><h2>Team</h2><ul><li>Constantin</li><li>Clemens</li><li>Anton</li><li>Benno</li><li>Oscar</li></ul><span class="more">Zum Team</span></a></div>
+  <div class="wrap sec">
+    <h2>Ob Party, Treffen oder Festival</h2>
+    <div class="kinds">
+      <a href="#app" data-cat="Party"><h3>Partys</h3><p>Von der Geburtstagsfeier bis zur Clubnacht. Gäste sehen Ort, Zeit und Eintritt.</p></a>
+      <a href="#app" data-cat="Treffen"><h3>Treffen</h3><p>Stammtisch, Spieleabend oder Vereinstreffen: Du siehst, wer dabei ist.</p></a>
+      <a href="#app" data-cat="Sport"><h3>Sport</h3><p>Heimspiele und Läufe: Mit Fahrgemeinschaften sparst du Sprit und Aufwand.</p></a>
+      <a href="#app" data-cat="Festival"><h3>Festivals</h3><p>Viele Gäste, mehrere Bühnen: Gemeinsam anreisen und gemeinsam heimfahren.</p></a>
+    </div>
+    <h2>Bewerten statt raten</h2>
+    <div class="two">
+      <div><h3>Event bewerten</h3><p>Nach dem Abend gibst du 1 bis 5 Sterne und eine kurze Rückmeldung. So wissen andere, ob sich der Besuch lohnt.</p></div>
+      <div><h3>Mitfahrt bewerten</h3><p>Mitfahrer bewerten ihren Fahrer. Ab drei Bewertungen und 4,5 Sternen erscheint das Label „vertrauenswürdig“.</p></div>
+    </div>
+    <h2>Häufige Fragen</h2>
+    <details><summary>Was kostet Daris?</summary><p>Im Basis-Plan kannst du bis zu 3 eigene Events kostenlos einstellen. Mit Plus sind es unbegrenzt viele, als Veranstalter kannst du Events außerdem hervorheben. Die Preise findest du im Menü unter Preise.</p></details>
+    <details><summary>Wer sieht mein Event?</summary><p>Nutzer sehen die Infos zu deinem Event und die Einladungsliste. Im Prototyp bleiben die Daten aber nur in deinem Browser.</p></details>
+    <details><summary>Wie funktionieren die Bewertungen?</summary><p>Gäste bewerten das Event mit 1 bis 5 Sternen, Mitfahrer bewerten ihren Fahrer. Der Durchschnitt zeigt anderen, wie vertrauenswürdig ein Event oder eine Fahrt ist.</p></details>
+    <details><summary>Kann ich wirklich Tickets kaufen?</summary><p>Im Prototyp läuft der Kauf als Demo: Du bekommst ein Ticket mit Code, aber es wird nichts bezahlt. Für echte Zahlungen bräuchte Daris einen Zahlungsanbieter.</p></details>
+    <details><summary>Muss ich selbst fahren?</summary><p>Nein. Du kannst eine Fahrt anbieten oder einfach bei jemandem mitfahren.</p></details>
+    <div class="cta"><h2>Bereit für deinen nächsten Abend?</h2><a class="btn" href="#app">Daris App ausprobieren</a></div>
+  </div>
+</div>
+
+<div class="view" id="v-app" hidden>
+  <div class="ph"><div class="wrap"><a class="crumb" href="#start">Startseite</a><h1 tabindex="-1">Daris App</h1><p>Events planen, Fahrgemeinschaften bilden, Fahrten bewerten. Probier es direkt aus.</p></div></div>
+  <div class="wrap body"><div id="appbox"></div><p class="note" id="modenote"></p></div>
+</div>
+
+<div class="view" id="v-freunde" hidden>
+  <div class="ph"><div class="wrap"><a class="crumb" href="#start">Startseite</a><h1 tabindex="-1">Freunde</h1><p>Füge Freunde hinzu und sieh, bei welchen Events sie dabei sind.</p></div></div>
+  <div class="wrap body"><div id="frbox"></div><nav class="pager" aria-label="Seiten"></nav></div>
+</div>
+
+<div class="view" id="v-preise" hidden>
+  <div class="ph"><div class="wrap"><a class="crumb" href="#start">Startseite</a><h1 tabindex="-1">Preise</h1><p>Drei Varianten: kostenlos starten oder mit Plus und Veranstalter mehr bekommen.</p></div></div>
+  <div class="wrap body"><div id="pricebox"></div><p class="note">Prototyp: Es wird nichts bezahlt und es werden keine Zahlungsdaten abgefragt. Die Preise sind ein Vorschlag. Wähle einen Plan, um die Unterschiede in der Daris App auszuprobieren.</p><nav class="pager" aria-label="Seiten"></nav></div>
+</div>
+
+<div class="view" id="v-einstellungen" hidden>
+  <div class="ph"><div class="wrap"><a class="crumb" href="#start">Startseite</a><h1 tabindex="-1">Einstellungen</h1><p>Konto, Darstellung und gespeicherte Daten.</p></div></div>
+  <div class="wrap body"><div id="setbox"></div><nav class="pager" aria-label="Seiten"></nav></div>
+</div>
+
+<div class="view" id="v-ablauf" hidden>
+  <div class="ph"><div class="wrap"><a class="crumb" href="#start">Startseite</a><h1 tabindex="-1">Ablauf</h1><p>Von der Suche nach einem Event bis zur Bewertung der Fahrt.</p></div></div>
+  <div class="wrap body">
+    <ol class="items count">
+      <li class="item"><h2>Event finden</h2><p>Daris zeigt dir Events aller Art, zum Beispiel Sportveranstaltungen, Festivals und Partys. Standort, Uhrzeit, Eintritt und weitere wichtige Infos siehst du an einem Ort.</p></li>
+      <li class="item"><h2>Einladungsliste ansehen</h2><p>Zu jedem Event kann die Einladungsliste angezeigt werden. So weißt du, wer eingeladen ist, und damit auch, mit wem du eine Fahrgemeinschaft bilden könntest.</p></li>
+      <li class="item"><h2>Ticket kaufen</h2><p>Hast du ein Event gefunden, kaufst du dein Ticket direkt in Daris. Es erscheint danach unter „Meine Tickets“. Im Prototyp läuft der Kauf als Demo ohne echte Zahlung.</p></li>
+      <li class="item"><h2>Fahrgemeinschaft bilden</h2><p>Im Vordergrund steht, dass du andere Gäste einfach kontaktieren kannst. Gemeinsam plant ihr die Fahrt zum Event und zurück.</p></li>
+      <li class="item"><h2>Fahrt bewerten</h2><p>Nach jeder Fahrt geben die Mitfahrer in der App eine Rückmeldung. Andere Nutzer sehen dadurch, wie vertrauenswürdig die Mitfahrgelegenheit ist.</p></li>
+    </ol>
+    <nav class="pager" aria-label="Seiten"></nav>
+  </div>
+</div>
+
+<div class="view" id="v-vorteile" hidden>
+  <div class="ph"><div class="wrap"><a class="crumb" href="#start">Startseite</a><h1 tabindex="-1">Vorteile</h1><p>Warum sich Daris für Gäste und Veranstalter lohnt.</p></div></div>
+  <div class="wrap body">
+    <div class="items">
+      <div class="item"><h2>Weniger Spritkosten</h2><p>Wer gemeinsam fährt, teilt sich die Kosten für den Sprit.</p></div>
+      <div class="item"><h2>Weniger Aufwand</h2><p>Du musst nicht einzeln herumfragen. Die Einladungsliste zeigt dir, wer als Mitfahrer in Frage kommt, und du kontaktierst die Person direkt.</p></div>
+      <div class="item"><h2>Sicherer Heimweg</h2><p>Die Rückmeldungen nach jeder Fahrt machen sichtbar, wie vertrauenswürdig eine Mitfahrgelegenheit ist. Das kann ein sichereres Gefühl auf dem Heimweg geben.</p></div>
+      <div class="item"><h2>Soziale Kontakte knüpfen</h2><p>Auf Partys und Treffen lernst du neue Leute kennen. Die Einladungsliste und die gemeinsame Fahrt sind ein einfacher Einstieg ins Gespräch.</p></div>
+      <div class="item"><h2>Nichts verpassen</h2><p>Partys, Treffen, Sport und Festivals findest du an einem Ort, mit Standort, Uhrzeit und Eintritt.</p></div>
+      <div class="item"><h2>Tickets direkt kaufen</h2><p>Dein Ticket kaufst du gleich beim Event. Infos, Ticket und Fahrgemeinschaft liegen an einem Ort.</p></div>
+      <div class="item"><h2>Gemeinsam ankommen</h2><p>Wer zusammen fährt, kommt gemeinsam an und startet nicht allein in den Abend.</p></div>
+      <div class="item"><h2>Mehr Gäste für dein Event</h2><p>Wenn du ein Event inserierst, ist es für alle Nutzer sichtbar. Fahrgemeinschaften machen es Gästen leichter, bei dir dabei zu sein.</p></div>
+    </div>
+    <nav class="pager" aria-label="Seiten"></nav>
+  </div>
+</div>
+
+<div class="view" id="v-besonderes" hidden>
+  <div class="ph"><div class="wrap"><a class="crumb" href="#start">Startseite</a><h1 tabindex="-1">Besonderes</h1><p>Das macht Daris einzigartig.</p></div></div>
+  <div class="wrap body">
+    <div class="items">
+      <div class="item"><h2>Übersichtlich</h2><p>Daris ist eine übersichtliche Plattform für Events aller Art, von Sport bis Party.</p></div>
+      <div class="item"><h2>Nachvollziehbar</h2><p>Das System hinter dem Produkt lässt sich sehr leicht nachvollziehen. Du verstehst schnell, wie Events, Einladungslisten und Fahrgemeinschaften zusammenhängen.</p></div>
+      <div class="item"><h2>Digital</h2><p>Das Produkt ist eine Website und App. Deshalb entstehen keine Herstellungskosten.</p></div>
+    </div>
+    <nav class="pager" aria-label="Seiten"></nav>
+  </div>
+</div>
+
+<div class="view" id="v-rechtsform" hidden>
+  <div class="ph"><div class="wrap"><a class="crumb" href="#start">Startseite</a><h1 tabindex="-1">Rechtsform: UG</h1><p>Wir haben uns für die Unternehmensgesellschaft (haftungsbeschränkt) entschieden.</p></div></div>
+  <div class="wrap body">
+    <div class="items">
+      <div class="item"><h2>Startkapital</h2><p>Kein hohes Startkapital nötig: Die Gründung ist schon mit 1 € möglich.</p></div>
+      <div class="item"><h2>Haftung</h2><p>Wir haften nicht mit unserem privaten Vermögen.</p></div>
+      <div class="item"><h2>Gründer</h2><p>Die Anzahl der Unternehmer ist beliebig.</p></div>
+      <div class="item"><h2>Zukunft</h2><p>Die UG kann später in eine GmbH umgewandelt werden.</p></div>
+    </div>
+    <nav class="pager" aria-label="Seiten"></nav>
+  </div>
+</div>
+
+<div class="view" id="v-team" hidden>
+  <div class="ph"><div class="wrap"><a class="crumb" href="#start">Startseite</a><h1 tabindex="-1">Team</h1><p>Die Gruppe hinter Daris.</p></div></div>
+  <div class="wrap body">
+    <ul class="teamg"><li><i>C</i>Constantin</li><li><i>C</i>Clemens</li><li><i>A</i>Anton</li><li><i>B</i>Benno</li><li><i>O</i>Oscar</li></ul>
+    
+    <nav class="pager" aria-label="Seiten"></nav>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <svg width="48" height="48" role="img" aria-label="Daris-Logo"><use href="#m"/></svg>
+    <p><strong>Daris – Dein Abend Rundherum Ideal Strukturiert</strong><br>Rechtsform: <a href="#rechtsform">UG (haftungsbeschränkt)</a></p>
+  </div>
+</footer>
+
+<script>
+var seq=['start','app','freunde','preise','ablauf','vorteile','besonderes','rechtsform','team','einstellungen'],
+    ttl={start:'Startseite',app:'Daris App',freunde:'Freunde',preise:'Preise',ablauf:'Ablauf',vorteile:'Vorteile',besonderes:'Besonderes',rechtsform:'Rechtsform',team:'Team',einstellungen:'Einstellungen'},
+    mb=document.getElementById('mb'),mn=document.getElementById('mn');
+function tog(o){mb.setAttribute('aria-expanded',o);mn.hidden=!o;}
+document.addEventListener('click',function(e){if(!mn.hidden&&!mn.contains(e.target)&&!mb.contains(e.target))tog(false);});
+function route(){
+  var h=location.hash.slice(1);if(!ttl[h])h='start';
+  document.querySelectorAll('.view').forEach(function(v){v.hidden=v.id!=='v-'+h;});
+  mn.querySelectorAll('a').forEach(function(a){if(a.getAttribute('href')==='#'+h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  var i=seq.indexOf(h),v=document.getElementById('v-'+h),pg=v.querySelector('.pager');
+  if(pg){pg.innerHTML=(i>0?'<a href="#'+seq[i-1]+'">Zurück: '+ttl[seq[i-1]]+'</a>':'')+(i<seq.length-1?'<a class="nx" href="#'+seq[i+1]+'">Weiter: '+ttl[seq[i+1]]+'</a>':'<a class="nx" href="#start">Zur Startseite</a>');}
+  document.title=(h==='start'?'':ttl[h]+' – ')+'Daris – Dein Event Planer';
+  tog(false);window.scrollTo(0,0);
+  var t=v.querySelector('h1');if(t)t.focus({preventScroll:true});
+}
+window.addEventListener('hashchange',route);route();
+mb.addEventListener('click',function(){tog(mb.getAttribute('aria-expanded')!=='true');});
+mn.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){tog(false);});});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')tog(false);});
+document.querySelectorAll('.ride').forEach(function(r){
+  var b=r.querySelector('button'),s=r.querySelector('.seats'),n=+r.dataset.seats;
+  b.addEventListener('click',function(){
+    var on=b.getAttribute('aria-pressed')!=='true',f=n-(on?1:0);
+    b.setAttribute('aria-pressed',on);
+    b.textContent=on?'Platz angefragt':'Mitfahren';
+    s.textContent=f===0?'Keine Plätze frei':f===1?'1 Platz frei':f+' Plätze frei';
+  });
+});
+(function(){
+var K='daris-v1',M='daris-me',root=document.getElementById('appbox'),S,me='',cur=null,mode='',cat='Alle',chat={};
+function h(t,a){var e=document.createElement(t),c=[].slice.call(arguments,2).flat();for(var k in a){if(k==='class')e.className=a[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),a[k]);else e.setAttribute(k,a[k]);}c.forEach(function(x){if(x!=null&&x!==false)e.append(x.nodeType?x:document.createTextNode(x));});return e;}
+function uid(){return 'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function day(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10);}
+function seed(){return{events:[
+{id:'e1',title:'Sommerfest am Stadtpark',cat:'Party',date:day(5),time:'20:00',place:'Stadtpark, Haupteingang',fee:'8',info:'Live-Musik und Grill.',by:'Mia',guests:['Mia','Jonas','Lea','Tim']},
+{id:'e2',title:'Heimspiel der Stadtliga',cat:'Sport',date:day(9),time:'15:30',place:'Sportpark Nord',fee:'5',info:'Anpfiff um 16:00 Uhr.',by:'Tim',guests:['Tim','Lea']},
+{id:'e3',title:'Open-Air-Festival am See',cat:'Festival',date:day(12),time:'14:00',place:'Badesee Ost',fee:'25',info:'Drei Bühnen und Food-Trucks.',by:'Lea',guests:['Lea','Mia','Jonas']},
+{id:'e4',title:'Stadtlauf 10 km',cat:'Sport',date:day(16),time:'09:30',place:'Marktplatz',fee:'12',info:'Start um 10:00 Uhr, Anmeldung vor Ort.',by:'Jonas',guests:['Jonas','Tim']},
+{id:'e5',title:'Winterparty im Kulturhaus',cat:'Party',date:day(17),time:'21:00',place:'Kulturhaus',fee:'15',info:'DJ ab 22:00 Uhr.',by:'Mia',guests:['Mia','Lea','Tim']},
+{id:'e6',title:'Spieleabend im Café Mitte',cat:'Sonstiges',date:day(7),time:'18:30',place:'Café Mitte',fee:'0',info:'Brettspiele sind vorhanden.',by:'Lea',guests:['Lea']},
+{id:'e7',title:'Basketball-Derby',cat:'Sport',date:day(11),time:'19:00',place:'Sporthalle Süd',fee:'6',info:'Einlass ab 18:15 Uhr.',by:'Tim',guests:['Tim','Jonas']},
+{id:'e8',title:'Stadtfest in der Altstadt',cat:'Festival',date:day(21),time:'12:00',place:'Altstadt',fee:'0',info:'Bühne am Marktplatz, Eintritt frei.',by:'Jonas',guests:['Jonas','Mia']}],
+rides:[
+{id:'r1',eid:'e1',driver:'Jonas',from:'Bahnhof',time:'19:15',seats:3,pass:['Lea'],msgs:[{u:'Jonas',t:'Ich fahre am Bahnhof los.'}],done:false},
+{id:'r2',eid:'e1',driver:'Mia',from:'Marktplatz',time:'19:30',seats:2,pass:[],msgs:[],done:false},
+{id:'r3',eid:'e2',driver:'Tim',from:'Rathaus',time:'14:45',seats:3,pass:[],msgs:[],done:false},
+{id:'r4',eid:'e3',driver:'Lea',from:'Hauptbahnhof',time:'12:30',seats:4,pass:['Mia'],msgs:[{u:'Lea',t:'Ich nehme Sonnencreme mit.'}],done:false},
+{id:'r5',eid:'e3',driver:'Jonas',from:'Marktplatz',time:'12:45',seats:3,pass:[],msgs:[],done:false},
+{id:'r6',eid:'e4',driver:'Tim',from:'Rathaus',time:'08:45',seats:2,pass:['Jonas'],msgs:[],done:false},
+{id:'r7',eid:'e5',driver:'Mia',from:'Marktplatz',time:'20:15',seats:3,pass:['Lea'],msgs:[],done:false},
+{id:'r8',eid:'e7',driver:'Tim',from:'Rathaus',time:'18:15',seats:3,pass:[],msgs:[],done:false}],
+ratings:[
+{rid:'o1',from:'Mia',to:'Jonas',stars:5,text:'Pünktlich und freundlich.'},{rid:'o2',from:'Tim',to:'Jonas',stars:5,text:''},{rid:'o3',from:'Lea',to:'Jonas',stars:4,text:''},
+{rid:'o4',from:'Jonas',to:'Mia',stars:5,text:''},{rid:'o5',from:'Lea',to:'Mia',stars:4,text:''},
+{rid:'o6',from:'Mia',to:'Lea',stars:5,text:''},{rid:'o7',from:'Jonas',to:'Lea',stars:5,text:''},{rid:'o8',from:'Tim',to:'Lea',stars:4,text:''},
+{rid:'o9',from:'Mia',to:'Tim',stars:4,text:''},{rid:'o10',from:'Lea',to:'Tim',stars:5,text:''}]};}
+function load(){try{S=JSON.parse(localStorage.getItem(K));}catch(e){S=null;}if(!S||!S.events)S=seed();else{var sd=seed();['events','rides'].forEach(function(k){S[k]=S[k]||[];sd[k].forEach(function(x){if(!S[k].some(function(y){return y.id===x.id;}))S[k].push(x);});});S.ratings=S.ratings||[];sd.ratings.forEach(function(x){if(!S.ratings.some(function(y){return y.rid===x.rid&&y.from===x.from;}))S.ratings.push(x);});}try{me=localStorage.getItem(M)||'';}catch(e){}}
+function save(){
+ warn='';
+ try{localStorage.setItem(M,me);}catch(e){}
+ if(shared){
+  if(canW===false&&dirty()){warn='Du hast nur Leserechte: Deine Änderung wurde nicht gespeichert. Bitte den Besitzer der Seite, dich als Mitwirkenden einzuladen.';applyRem();render();return;}
+  push();
+ }else{try{localStorage.setItem(K,JSON.stringify(S));}catch(e){}}
+ render();
+}
+function fmt(e){var d=new Date(e.date+'T00:00');return (isNaN(d)?e.date:d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'}))+', '+e.time+' Uhr';}
+function rating(n){var l=S.ratings.filter(function(r){return r.to===n;}),c=l.length;return{n:c,a:c?l.reduce(function(s,r){return s+r.stars;},0)/c:0};}
+function badge(n){var q=rating(n),ok=q.n>=3&&q.a>=4.5;return h('span',{class:'bdg'+(ok?' ok':'')},q.n?'★ '+q.a.toFixed(1).replace('.',',')+' ('+q.n+' Bewertungen)'+(ok?', vertrauenswürdig':''):'Neu, noch keine Bewertung');}
+function loginOld(){
+ var inp=h('input',{type:'text',maxlength:'24',required:'','aria-label':'Dein Name',autocomplete:'nickname'});
+ return h('div',{class:'box'},h('h2',{},'Anmelden bei Daris'),h('p',{class:'mut'},'Gib deinen Namen ein, dann kannst du loslegen. Ein Passwort brauchst du im Prototyp nicht. Oder teste als eine der Demo-Personen:'),
+  h('div',{class:'chips'},['Mia','Jonas','Lea','Tim'].map(function(n){return h('button',{type:'button',class:'chip',onclick:function(){me=n;save();}},n);})),
+  h('form',{class:'form',onsubmit:function(e){e.preventDefault();var v=inp.value.trim();if(v){me=v.slice(0,24);save();}}},h('label',{},'Wie heißt du?',inp),h('button',{class:'b1',type:'submit'},'Anmelden')));
+}
+function bar(){return h('div',{class:'bar'},h('span',{},'Angemeldet als ',h('b',{},me),' ',pbadge(me)),h('span',{class:'acts'},h('a',{class:'b2',href:'#einstellungen'},'Einstellungen'),h('button',{type:'button',class:'b2',onclick:askLogout},'Abmelden')));}
+function list(){
+ var cats=['Alle','Freunde','Party','Treffen','Sport','Festival','Sonstiges'],box=h('div',{});
+ box.append(h('div',{class:'tools'},h('div',{class:'chips'},cats.map(function(c){return h('button',{type:'button',class:'chip'+(c===cat?' on':''),'aria-pressed':c===cat,onclick:function(){cat=c;render();}},c);})),h('button',{class:'b1',type:'button',onclick:function(){mode=mode==='new'?'':'new';render();}},'Event inserieren')));
+ if(mode==='new')box.append(canMake()?evForm():gate());var mt=myTickets();if(mt)box.append(mt);
+ var l=S.events.filter(function(e){return cat==='Alle'||(cat==='Freunde'?e.guests.some(function(g){return g!==me&&isFriend(g);}):e.cat===cat);}).sort(function(a,b){return (b.hot?1:0)-(a.hot?1:0)||(a.date+a.time).localeCompare(b.date+b.time);});
+ if(!l.length)box.append(h('p',{class:'mut'},'Noch keine Events in dieser Kategorie. Erstelle das erste.'));
+ var g=h('div',{class:'evl'});
+ l.forEach(function(e){var nr=S.rides.filter(function(r){return r.eid===e.id;}).length;
+  g.append(h('button',{type:'button',class:'ev',onclick:function(){cur=e.id;mode='';render();window.scrollTo(0,0);}},h('span',{class:'tag'},e.cat+(e.hot?', hervorgehoben':'')),h('strong',{},e.title),h('span',{},fmt(e)),h('span',{},e.place+(+e.fee>0?', Eintritt '+e.fee+' €':', Eintritt frei')),h('span',{class:'mut'},e.guests.length+' eingeladen, '+nr+(nr===1?' Fahrt':' Fahrten')+evAvg(e.id)+fc(e))));});
+ box.append(g);return box;
+}
+function evForm(){
+ var f={};
+ function fld(k,l,t,req){var i=h('input',{type:t||'text',maxlength:'80'});if(req)i.required=true;if(t==='number')i.min='0';f[k]=i;return h('label',{},l,i);}
+ var sel=h('select',{},['Party','Treffen','Sport','Festival','Sonstiges'].map(function(c){return h('option',{},c);})),ta=h('textarea',{rows:'3',maxlength:'300'});
+ return h('form',{class:'form box',onsubmit:function(e){e.preventDefault();var id=uid();S.events.push({id:id,title:f.title.value.trim(),cat:sel.value,date:f.date.value,time:f.time.value||'20:00',place:f.place.value.trim(),fee:f.fee.value,info:ta.value.trim(),by:me,guests:[me]});cur=id;mode='';save();}},
+  h('h2',{},'Event inserieren'),fld('title','Name des Events','text',1),h('label',{},'Kategorie',sel),fld('date','Datum','date',1),fld('time','Uhrzeit','time'),fld('place','Standort','text',1),fld('fee','Eintritt in €','number'),h('label',{},'Weitere Infos',ta),h('button',{class:'b1',type:'submit'},'Event veröffentlichen'));
+}
+function detail(ev){
+ var d=h('div',{}),inn=ev.guests.indexOf(me)>-1;
+ d.append(h('p',{},h('button',{type:'button',class:'b2',onclick:function(){cur=null;mode='';render();}},'Alle Events'),ev.by===me?h('button',{type:'button',class:'b2',style:'margin-left:8px',onclick:function(){ask('Event wirklich löschen?','„'+ev.title+'“ und alle zugehörigen Fahrten und Tickets werden gelöscht.','Ja, löschen',function(){delEv(ev);});}},'Event löschen'):null));
+ d.append(h('div',{class:'box'},h('span',{class:'tag'},ev.cat),h('h2',{},ev.title),h('dl',{class:'dl'},h('dt',{},'Standort'),h('dd',{},ev.place),h('dt',{},'Uhrzeit'),h('dd',{},fmt(ev)),h('dt',{},'Eintritt'),h('dd',{},+ev.fee>0?ev.fee+' €':'Frei'),h('dt',{},'Erstellt von'),h('dd',{},ev.by)),ev.info?h('p',{},ev.info):null,plan(me)==='veranstalter'&&ev.by===me?h('button',{type:'button',class:'b2',onclick:function(){ev.hot=!ev.hot;save();}},ev.hot?'Hervorhebung beenden':'Event hervorheben'):null));
+ d.append(h('div',{class:'box'},h('h3',{},'Einladungsliste ('+ev.guests.length+')'),h('div',{class:'chips'},ev.guests.map(function(g){return h('span',{class:'chip'+(g===me?' on':'')},g+(g!==me&&isFriend(g)?' (Freund)':''));})),
+  h('button',{type:'button',class:inn?'b2':'b1',onclick:function(){if(inn)ev.guests=ev.guests.filter(function(g){return g!==me;});else ev.guests.push(me);save();}},inn?'Absagen':'Ich komme')));
+ d.append(tickBox(ev));d.append(evRate(ev));d.append(evChat(ev));
+ var rs=S.rides.filter(function(r){return r.eid===ev.id;}),rb=h('div',{class:'box'},h('h3',{},'Fahrgemeinschaften'));
+ if(!rs.length)rb.append(h('p',{class:'mut'},'Noch keine Fahrt. Biete die erste an und spare Sprit.'));
+ rs.forEach(function(r){rb.append(ride(r,ev));});
+ rb.append(mode==='ride'?rideForm(ev):h('p',{},h('button',{type:'button',class:'b1',onclick:function(){mode='ride';render();}},'Fahrt anbieten')));
+ d.append(rb);return d;
+}
+function ride(r,ev){
+ var left=r.seats-r.pass.length,mine=r.driver===me,inp=r.pass.indexOf(me)>-1,
+  box=h('div',{class:'ride'},h('div',{class:'rh'},h('strong',{},r.driver+(mine?' (du)':'')),pbadge(r.driver),badge(r.driver)),
+   h('p',{class:'mut'},'Abfahrt '+r.time+' Uhr, '+r.from+'. '+(r.done?'Fahrt beendet.':left>0?left+(left===1?' Platz frei.':' Plätze frei.'):'Keine Plätze frei.')+(r.pass.length?' Mitfahrer: '+r.pass.join(', ')+'.':'')));
+ var act=h('div',{class:'acts'});
+ if(!r.done){
+  if(mine)act.append(h('button',{type:'button',class:'b2',onclick:function(){r.done=true;save();}},'Fahrt beenden'));
+  else if(inp)act.append(h('button',{type:'button',class:'b2',onclick:function(){r.pass=r.pass.filter(function(p){return p!==me;});save();}},'Austragen'));
+  else if(left>0)act.append(h('button',{type:'button',class:'b1',onclick:function(){r.pass.push(me);if(ev.guests.indexOf(me)<0)ev.guests.push(me);save();}},'Mitfahren'));
+ }
+ act.append(h('button',{type:'button',class:'b2','aria-expanded':!!chat[r.id],onclick:function(){chat[r.id]=!chat[r.id];render();}},chLabel(r)));
+ if(inp)act.append(h('button',{type:'button',class:'b2','aria-expanded':!!chat['r'+r.id],onclick:function(){chat['r'+r.id]=!chat['r'+r.id];render();}},'Mitfahrt bewerten'));act.append(h('button',{type:'button',class:'b2','aria-expanded':!!chat['f'+r.id],onclick:function(){chat['f'+r.id]=!chat['f'+r.id];render();}},'Rückmeldungen ('+rating(r.driver).n+')'));
+ box.append(act);
+ if(inp&&chat['r'+r.id])box.append(rate(r));
+ if(chat[r.id])box.append(chatUI(r.id,r.msgs||[]));if(chat['f'+r.id])box.append(fbPanel(r.driver));
+ return box;
+}
+function rateOld(r){
+ var old=S.ratings.find(function(x){return x.rid===r.id&&x.from===me;});
+ if(old)return h('p',{class:'mut'},'Deine Bewertung für '+r.driver+': '+old.stars+' von 5 Sternen.');
+ var s=0,bs=[],hint=h('p',{class:'mut'},''),txt=h('input',{type:'text',maxlength:'80',placeholder:'Kurze Rückmeldung (optional)','aria-label':'Rückmeldung'}),row=h('div',{class:'stars',role:'group','aria-label':'Sterne'});
+ for(var i=1;i<=5;i++)(function(i){var b=h('button',{type:'button','aria-label':i+(i===1?' Stern':' Sterne'),'aria-pressed':'false',onclick:function(){s=i;hint.textContent='';bs.forEach(function(x,j){x.className=j<i?'on':'';x.setAttribute('aria-pressed',j+1===i);});}},'★');bs.push(b);row.append(b);})(i);
+ return h('form',{class:'rate',onsubmit:function(e){e.preventDefault();if(!s){hint.textContent='Bitte wähle zuerst die Sterne.';return;}S.ratings.push({rid:r.id,from:me,to:r.driver,stars:s,text:txt.value.trim()});save();}},h('strong',{},'Wie war die Fahrt mit '+r.driver+'?'),row,txt,hint,h('button',{class:'b1',type:'submit'},'Bewertung senden'));
+}
+function msgs(r){
+ var inp=h('input',{type:'text',maxlength:'160','data-chat':r.id,placeholder:'Nachricht schreiben','aria-label':'Nachricht'});
+ return h('div',{},h('ul',{class:'msgs'},r.msgs.map(function(m){return h('li',{class:m.u===me?'me':''},h('b',{},m.u+': '),m.t);})),
+  h('form',{class:'send',onsubmit:function(e){e.preventDefault();var v=inp.value.trim();if(!v)return;r.msgs.push({u:me,t:v});save();setTimeout(function(){var i=root.querySelector('[data-chat="'+r.id+'"]');if(i)i.focus();});}},inp,h('button',{class:'b1',type:'submit'},'Senden')));
+}
+function rideForm(ev){
+ var a=h('input',{type:'text',maxlength:'40',required:'',placeholder:'z. B. Bahnhof'}),t=h('input',{type:'time',required:''}),n=h('input',{type:'number',min:'1',max:'8',value:'3',required:''});
+ return h('form',{class:'form',onsubmit:function(e){e.preventDefault();S.rides.push({id:uid(),eid:ev.id,driver:me,from:a.value.trim(),time:t.value,seats:Math.max(1,Math.min(8,+n.value||1)),pass:[],msgs:[],done:false});if(ev.guests.indexOf(me)<0)ev.guests.push(me);mode='';save();}},
+  h('label',{},'Startort',a),h('label',{},'Abfahrt',t),h('label',{},'Freie Plätze',n),h('div',{class:'acts'},h('button',{class:'b1',type:'submit'},'Fahrt speichern'),h('button',{class:'b2',type:'button',onclick:function(){mode='';render();}},'Abbrechen')));
+}
+function render(){
+ pend=false;root.textContent='';hdr();prices();sets();friendsUI();modeTxt();
+ var st=document.getElementById('stat');if(st)st.textContent=S.events.length+' Events, '+S.rides.length+' Fahrgemeinschaften und '+S.ratings.length+' Bewertungen in der App.';
+ if(!me){root.append(login());return;}
+ root.append(bar());if(warn)root.append(h('p',{class:'mut',role:'alert'},warn));if(shared&&!ready){root.append(h('p',{class:'mut'},'Gemeinsame Daten werden geladen …'));return;}
+ var ev=S.events.find(function(e){return e.id===cur;});
+ root.append(ev?detail(ev):list());
+}
+var per='m',pbox=document.getElementById('pricebox'),LB={plus:'Plus',veranstalter:'Veranstalter'},
+PL=[{id:'basis',name:'Basis',m:0,y:0,sub:'Zum Ausprobieren und für alle Gäste',f:['Events ansehen und Einladungslisten einsehen','Fahrgemeinschaften bilden und Nachrichten schreiben','Fahrer bewerten und Bewertungen sehen','Bis zu 3 eigene Events inserieren']},
+{id:'plus',name:'Plus',m:2.99,y:29.9,sub:'Für alle, die oft Events planen',f:['Alles aus Basis','Unbegrenzt eigene Events inserieren','Plus-Abzeichen neben deinem Namen']},
+{id:'veranstalter',name:'Veranstalter',m:19.99,y:199.9,sub:'Für Vereine, Clubs und Organisatoren',f:['Alles aus Plus','Events hervorheben: Sie stehen in der Liste ganz oben','Veranstalter-Abzeichen neben deinem Namen']}];
+function plan(n){return (S.plans&&S.plans[n])||'basis';}
+function pbadge(n){var p=plan(n);return p==='basis'?null:h('span',{class:'chip on'},LB[p]);}
+function canMake(){return plan(me)!=='basis'||S.events.filter(function(e){return e.by===me;}).length<3;}
+function gate(){return h('div',{class:'box'},h('h2',{},'Event-Limit erreicht'),h('p',{class:'mut'},'Im Basis-Plan kannst du bis zu 3 eigene Events erstellen. Mit Plus oder Veranstalter sind es unbegrenzt viele.'),h('a',{class:'b1',href:'#preise'},'Preise ansehen'));}
+function eur(x){return x===0?'0 €':x.toFixed(2).replace('.',',')+' €';}
+function prices(){
+ if(!pbox||!S)return;
+ pbox.textContent='';
+ pbox.append(h('div',{class:'chips',role:'group','aria-label':'Abrechnung'},[['m','Monatlich'],['y','Jährlich, 2 Monate gespart']].map(function(x){return h('button',{type:'button',class:'chip'+(per===x[0]?' on':''),'aria-pressed':per===x[0],onclick:function(){per=x[0];prices();}},x[1]);})));
+ var g=h('div',{class:'plans'});
+ PL.forEach(function(p){
+  var cur=!!me&&plan(me)===p.id,v=per==='m'?p.m:p.y,
+   btn=h('button',{type:'button',class:'b1',onclick:function(){S.plans=S.plans||{};S.plans[me]=p.id;save();}},cur?'Dein aktueller Plan':'Plan wählen (Demo)');
+  if(cur){btn.disabled=true;btn.className='b2';}
+  g.append(h('div',{class:'pl '+p.id},h('h2',{},p.name),h('p',{class:'ps'},p.sub),h('p',{class:'pp'},h('b',{},eur(v)),p.m?(per==='m'?' pro Monat':' pro Jahr'):' für immer'),h('ul',{},p.f.map(function(t){return h('li',{},t);})),me?btn:h('a',{class:'b1',href:'#app'},'Zuerst in der App anmelden')));
+ });
+ pbox.append(g);
+}
+var sbox=document.getElementById('setbox'),theme='system',rs=false;
+try{theme=localStorage.getItem('daris-theme')||'system';}catch(e){}
+function applyTheme(t){theme=t;if(t==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('daris-theme',t);}catch(e){}}
+function logout(){me='';cur=null;mode='';amode='in';chat={};save();if(location.hash!=='#app')location.hash='#app';}
+function names(){var a=[];S.events.forEach(function(e){a.push(e.by);a=a.concat(e.guests);});S.rides.forEach(function(r){a.push(r.driver);a=a.concat(r.pass);});S.ratings.forEach(function(x){a.push(x.from,x.to);});return a;}
+function rename(o,n){
+ function sw(a){return a.map(function(x){return x===o?n:x;});}
+ S.events.forEach(function(e){e.guests=sw(e.guests);if(e.by===o)e.by=n;});
+ S.rides.forEach(function(r){r.pass=sw(r.pass);if(r.driver===o)r.driver=n;r.msgs.forEach(function(m){if(m.u===o)m.u=n;});});
+ S.ratings.forEach(function(x){if(x.from===o)x.from=n;if(x.to===o)x.to=n;});
+ if(S.plans&&S.plans[o]){S.plans[n]=S.plans[o];delete S.plans[o];}
+ me=n;
+}
+function sets(){
+ if(!sbox||!S)return;
+ sbox.textContent='';
+ var acc=h('div',{class:'box'},h('h2',{},'Konto'));
+ if(me){
+  var ni=h('input',{type:'text',maxlength:'24',value:me,required:'','aria-label':'Neuer Name'}),nm=h('p',{class:'mut',role:'status'},'');
+  acc.append(h('p',{class:'mut'},'Angemeldet als ',h('b',{},me),' mit dem Plan ',h('b',{},plan(me)==='basis'?'Basis':LB[plan(me)]),'.'),
+   h('div',{class:'acts'},h('button',{type:'button',class:'b1',onclick:askLogout},'Abmelden'),h('a',{class:'b2',href:'#preise'},'Plan ändern')),
+   h('form',{class:'form',style:'margin-top:20px',onsubmit:function(e){e.preventDefault();var n=ni.value.trim().slice(0,24);if(!n||n===me)return;if(shared){nm.textContent='Im gemeinsamen Modus kann der Name nicht geändert werden.';return;}if(['Mia','Jonas','Lea','Tim'].indexOf(me)>-1){nm.textContent='Demo-Personen können nicht umbenannt werden.';return;}if(names().indexOf(n)>-1){nm.textContent='Dieser Name ist schon vergeben.';return;}rename(me,n);save();}},h('label',{},'Name ändern',ni),nm,h('button',{class:'b2',type:'submit'},'Name speichern')));
+ }else acc.append(h('p',{class:'mut'},'Du bist nicht angemeldet.'),h('a',{class:'b1',href:'#app'},'Zur Anmeldung'));
+ var th=h('div',{class:'box'},h('h2',{},'Darstellung'),h('div',{class:'chips',role:'group','aria-label':'Farbschema'},[['system','Wie das Gerät'],['light','Hell'],['dark','Dunkel']].map(function(x){return h('button',{type:'button',class:'chip'+(theme===x[0]?' on':''),'aria-pressed':theme===x[0],onclick:function(){applyTheme(x[0]);sets();}},x[1]);})));
+ var dt=h('div',{class:'box'},h('h2',{},'Daten'),h('p',{class:'mut'},shared?'Events, Fahrten und Bewertungen sind gemeinsam gespeichert und für alle sichtbar, die diese Seite mit ihrem claude.ai-Konto öffnen.':'Alle Eingaben bleiben nur in diesem Browser gespeichert.'));
+ if(rs)dt.append(h('p',{},'Wirklich alles zurücksetzen? Deine Events, Fahrten, Bewertungen und Pläne gehen verloren und du wirst abgemeldet.'),h('div',{class:'acts'},h('button',{type:'button',class:'b1',onclick:function(){S=seed();me='';cur=null;mode='';rs=false;save();}},'Ja, zurücksetzen'),h('button',{type:'button',class:'b2',onclick:function(){rs=false;sets();}},'Abbrechen')));
+ else if(!shared)dt.append(h('button',{type:'button',class:'b2',onclick:function(){rs=true;sets();}},'Demodaten zurücksetzen'));
+ var rf=acc.querySelector('form');if(rf)rf.remove();if(me)acc.append(pwForm());
+ sbox.append(acc,th,dt);
+}
+function evAvg(id){var l=(S.erat||[]).filter(function(x){return x.eid===id;});return l.length?', ★ '+(l.reduce(function(s,x){return s+x.stars;},0)/l.length).toFixed(1).replace('.',','):'';}
+function starFormOld(title,cb){
+ var s=0,bs=[],hint=h('p',{class:'mut'},''),txt=h('input',{type:'text',maxlength:'80',placeholder:'Kurze Rückmeldung (optional)','aria-label':'Rückmeldung'}),row=h('div',{class:'stars',role:'group','aria-label':'Sterne'});
+ for(var i=1;i<=5;i++)(function(i){var b=h('button',{type:'button','aria-label':i+(i===1?' Stern':' Sterne'),'aria-pressed':'false',onclick:function(){s=i;hint.textContent='';bs.forEach(function(x,j){x.className=j<i?'on':'';x.setAttribute('aria-pressed',j+1===i);});}},'★');bs.push(b);row.append(b);})(i);
+ return h('form',{class:'rate',onsubmit:function(e){e.preventDefault();if(!s){hint.textContent='Bitte wähle zuerst die Sterne.';return;}cb(s,txt.value.trim());}},h('strong',{},title),row,txt,hint,h('button',{class:'b1',type:'submit'},'Bewertung senden'));
+}
+function evRateOld(ev){
+ S.erat=S.erat||[];
+ var l=S.erat.filter(function(x){return x.eid===ev.id;}),n=l.length,a=n?l.reduce(function(s,x){return s+x.stars;},0)/n:0,
+  mine=l.find(function(x){return x.from===me;}),
+  box=h('div',{class:'box'},h('h3',{},'Event bewerten'),h('p',{class:'mut'},n?'★ '+a.toFixed(1).replace('.',',')+' von 5 ('+n+(n===1?' Bewertung':' Bewertungen')+')':'Noch keine Bewertungen.'));
+ l.slice(-3).forEach(function(x){if(x.text)box.append(h('p',{class:'mut'},h('b',{},x.from+': '),x.text));});
+ if(mine)box.append(h('p',{class:'mut'},'Deine Bewertung: '+mine.stars+' von 5 Sternen.'));
+ else if(ev.guests.indexOf(me)<0)box.append(h('p',{class:'mut'},'Trag dich bei „Ich komme“ ein, dann kannst du das Event bewerten.'));
+ else if(chat['e'+ev.id])box.append(starForm('Wie war das Event?',function(s,t){S.erat.push({eid:ev.id,from:me,stars:s,text:t});save();}));
+ else box.append(h('button',{type:'button',class:'b1',onclick:function(){chat['e'+ev.id]=true;render();}},'Event bewerten'));
+ return box;
+}
+document.querySelectorAll('[data-new]').forEach(function(a){a.addEventListener('click',function(){mode='new';cur=null;cat='Alle';render();});});
+document.querySelectorAll('[data-cat]').forEach(function(a){a.addEventListener('click',function(){cat=a.getAttribute('data-cat');mode='';cur=null;render();});});
+function hdr(){var a=document.getElementById('hlogin');if(!a)return;if(me){a.textContent='';a.append(h('i',{},me.charAt(0).toUpperCase()),h('span',{},me));a.href='#einstellungen';a.className='login on';a.setAttribute('aria-label','Konto von '+me);}else{a.textContent='Anmelden';a.href='#app';a.className='login';a.removeAttribute('aria-label');}}
+applyTheme(theme);
+var DB=null,buy='',shared=false,ready=false,canW=null,warn='',pend=false,last={},rem={},q=Promise.resolve();
+function hex(n){return Array.from(n).map(function(c){return c.charCodeAt(0).toString(16);}).join('-');}
+function docs(){var m={};
+ S.events.forEach(function(e){m['events/'+e.id]=e;});
+ S.rides.forEach(function(r){m['rides/'+r.id]=r;});
+ S.ratings.forEach(function(x){m['ratings/'+x.rid+'_'+hex(x.from)]=x;});
+ (S.erat||[]).forEach(function(x){m['erat/'+x.eid+'_'+hex(x.from)]=x;});
+ (S.users||[]).forEach(function(u){m['users/'+hex(u.name.toLowerCase())]=u;});
+ (S.chat||[]).forEach(function(c){m['chat/'+c.id]=c;});
+ (S.friends||[]).forEach(function(f){m['friends/'+f.id]=f;});
+ (S.tickets||[]).forEach(function(t){m['tickets/'+t.id]=t;});
+ Object.keys(S.plans||{}).forEach(function(n){m['plans/p'+hex(n)]={name:n,plan:S.plans[n]};});
+ return m;}
+function dirty(){var m=docs();return Object.keys(m).some(function(k){return last[k]!==JSON.stringify(m[k]);});}
+function applyRem(){S={events:[],rides:[],ratings:[],erat:[],tickets:[],users:[],friends:[],chat:[],plans:{}};['events','rides','ratings','erat','tickets','users','friends','chat'].forEach(function(c){S[c]=JSON.parse(JSON.stringify(rem[c]||[]));});S.plans=JSON.parse(JSON.stringify(rem.plans||{}));}
+function soft(){var a=document.activeElement;if(a&&root.contains(a)&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){pend=true;return;}render();}
+root.addEventListener('focusout',function(){if(pend)setTimeout(soft,250);});
+function fail(k,e){delete last[k];if(k.indexOf('users/')===0)me='';warn='Speichern nicht möglich'+(e&&e.code==='invalid_argument'?': Du hast nur Leserechte. Bitte den Besitzer der Seite, dich als Mitwirkenden einzuladen.':'.');applyRem();render();}
+function push(){if(!DB||!ready)return;var m=docs();Object.keys(m).forEach(function(k){var s=JSON.stringify(m[k]);if(last[k]===s)return;last[k]=s;q=q.then(function(){return DB.doc(k).set(JSON.parse(s));}).catch(function(e){fail(k,e);});});}
+function rm(ks){ks.forEach(function(k){delete last[k];q=q.then(function(){return DB.doc(k).delete();}).catch(function(e){fail(k,e);});});}
+function connect(d){
+ DB=d;var cols=['events','rides','ratings','erat','tickets','users','friends','chat','plans'],got={},t=setTimeout(function(){if(!ready){warn='Gemeinsame Daten sind gerade nicht erreichbar.';render();}},10000);
+ cols.forEach(function(c){
+  d.collection(c).onSnapshot(function(snap){
+   var a=[];snap.docs.forEach(function(x){var v=x.data();last[c+'/'+x.id]=JSON.stringify(v);a.push(JSON.parse(JSON.stringify(v)));});
+   if(c==='plans'){rem.plans={};a.forEach(function(p){rem.plans[p.name]=p.plan;});}else rem[c]=a;
+   if(!snap.metadata.fromCache)got[c]=true;
+   if(!ready&&cols.every(function(k){return got[k];})){ready=true;warn='';clearTimeout(t);}
+   applyRem();soft();
+  },function(e){warn='Gemeinsame Daten konnten nicht geladen werden ('+e.code+').';render();});
+ });
+}
+function modeTxt(){var m=document.getElementById('modenote');if(m)m.textContent=shared?(canW===false?'Gemeinsamer Modus, aber du hast nur Leserechte: Du kannst Events ansehen, aber nicht inserieren oder bewerten.':'Gemeinsamer Modus: Alle, die diese Seite mit ihrem claude.ai-Konto öffnen, sehen die Events.'):'Lokaler Modus: Deine Eingaben bleiben nur in diesem Browser gespeichert. Für gemeinsame Events öffne die Seite mit deinem claude.ai-Konto über den Link.';}
+function ask(t,msg,ok,fn){
+ var ov=h('div',{class:'ov',role:'dialog','aria-modal':'true','aria-labelledby':'dt'});
+ function esc(e){if(e.key==='Escape')close();}
+ function close(){ov.remove();document.removeEventListener('keydown',esc);}
+ var no=h('button',{type:'button',class:'b2',onclick:close},'Abbrechen');
+ ov.append(h('div',{class:'dlg'},h('h2',{id:'dt'},t),h('p',{class:'mut'},msg),h('div',{class:'acts'},h('button',{type:'button',class:'b1',onclick:function(){close();fn();}},ok),no)));
+ ov.addEventListener('click',function(e){if(e.target===ov)close();});
+ document.addEventListener('keydown',esc);document.body.append(ov);no.focus();
+}
+function askLogout(){ask('Wirklich abmelden?','Du kannst dich danach jederzeit wieder anmelden.','Ja, abmelden',logout);}
+function delEv(ev){
+ var ks=['events/'+ev.id],rr=S.rides.filter(function(r){return r.eid===ev.id;}).map(function(r){return r.id;});
+ S.ratings.filter(function(x){return rr.indexOf(x.rid)>-1;}).forEach(function(x){ks.push('ratings/'+x.rid+'_'+hex(x.from));});
+ rr.forEach(function(id){ks.push('rides/'+id);});
+ (S.erat||[]).filter(function(x){return x.eid===ev.id;}).forEach(function(x){ks.push('erat/'+x.eid+'_'+hex(x.from));});
+ S.events=S.events.filter(function(e){return e.id!==ev.id;});S.rides=S.rides.filter(function(r){return r.eid!==ev.id;});
+ S.ratings=S.ratings.filter(function(x){return rr.indexOf(x.rid)<0;});S.erat=(S.erat||[]).filter(function(x){return x.eid!==ev.id;});
+ (S.chat||[]).filter(function(m){return rr.indexOf(m.tid)>-1||m.tid==='ev'+ev.id;}).forEach(function(m){ks.push('chat/'+m.id);});S.chat=(S.chat||[]).filter(function(m){return !(rr.indexOf(m.tid)>-1||m.tid==='ev'+ev.id);});
+ (S.tickets||[]).filter(function(t){return t.eid===ev.id;}).forEach(function(t){ks.push('tickets/'+t.id);});S.tickets=(S.tickets||[]).filter(function(t){return t.eid!==ev.id;});
+ cur=null;mode='';if(shared)rm(ks);save();
+}
+function tickBox(ev){
+ S.tickets=S.tickets||[];
+ var p=+ev.fee>0?+ev.fee:0,all=S.tickets.filter(function(t){return t.eid===ev.id;}),mine=all.filter(function(t){return t.by===me;}),sold=all.reduce(function(s,t){return s+t.n;},0),
+  box=h('div',{class:'box'},h('h3',{},'Tickets'),h('p',{class:'mut'},(p?eur(p)+' pro Ticket':'Eintritt frei')+(ev.by===me?', bisher verkauft: '+sold:'')+'.'),ev.by===me&&sold?h('p',{class:'mut'},'Käufer: '+all.map(function(t){return t.by+' ('+t.n+')';}).join(', ')+'.'):null);
+ mine.forEach(function(t){box.append(h('div',{class:'tk'},h('div',{},h('strong',{},t.n+(t.n===1?' Ticket':' Tickets')+' für '+t.by),h('span',{class:'mut'},'Code '+t.code+(t.price?', bezahlt '+eur(t.price)+' (Demo)':', kostenlos'))),h('span',{class:'tag'},'Gültig')));});
+ if(buy===ev.id){
+  var n=1,out=h('strong',{},''),num=h('input',{type:'number',min:'1',max:'10',value:'1','aria-label':'Anzahl Tickets'});
+  var upd=function(){n=Math.max(1,Math.min(10,Math.floor(+num.value)||1));out.textContent='Gesamt: '+(p?eur(p*n):'kostenlos');};
+  num.addEventListener('input',upd);upd();
+  box.append(h('form',{class:'form',onsubmit:function(e){e.preventDefault();upd();S.tickets.push({id:uid(),eid:ev.id,by:me,n:n,price:Math.round(p*n*100)/100,code:'DA-'+uid().slice(-6).toUpperCase(),at:Date.now()});buy='';save();}},h('label',{},'Anzahl',num),out,h('p',{class:'mut'},'Demo: Es wird nichts bezahlt und es werden keine Zahlungsdaten abgefragt.'),h('div',{class:'acts'},h('button',{class:'b1',type:'submit'},p?'Tickets kaufen (Demo)':'Ticket sichern'),h('button',{type:'button',class:'b2',onclick:function(){buy='';render();}},'Abbrechen'))));
+ }else box.append(h('p',{},h('button',{type:'button',class:'b1',onclick:function(){buy=ev.id;render();}},p?'Ticket kaufen':'Ticket sichern')));
+ return box;
+}
+function myTickets(){
+ var l=(S.tickets||[]).filter(function(t){return t.by===me;});if(!l.length)return null;
+ var b=h('div',{class:'box'},h('h3',{},'Meine Tickets'));
+ l.forEach(function(t){var e=S.events.find(function(x){return x.id===t.eid;});if(!e)return;b.append(h('button',{type:'button',class:'tk',onclick:function(){cur=e.id;mode='';render();window.scrollTo(0,0);}},h('span',{},h('strong',{},e.title),h('span',{class:'mut'},fmt(e)+', '+t.n+(t.n===1?' Ticket':' Tickets')+', Code '+t.code)),h('span',{class:'tag'},'Öffnen')));});
+ return b;
+}
+var fbox=document.getElementById('frbox'),amode='in';
+function hexOf(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2);}).join('');}
+function rnd(){var a=new Uint8Array(16),i;if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else for(i=0;i<16;i++)a[i]=Math.floor(Math.random()*256);return hexOf(a);}
+var SK=[],SH=[];(function(){var n=2,c=0;while(c<64){var p=true;for(var d=2;d*d<=n;d++)if(n%d===0){p=false;break;}if(p){if(c<8)SH.push(((Math.pow(n,.5)%1)*4294967296)|0);SK.push(((Math.pow(n,1/3)%1)*4294967296)|0);c++;}n++;}})();
+function cmp(s,w){
+ var i,a,c,A=s[0],B=s[1],C=s[2],D=s[3],E=s[4],F=s[5],G=s[6],H=s[7];
+ for(i=16;i<64;i++){a=w[i-15];c=w[i-2];w[i]=(w[i-16]+(((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3))+w[i-7]+(((c>>>17)|(c<<15))^((c>>>19)|(c<<13))^(c>>>10)))|0;}
+ for(i=0;i<64;i++){var t1=(H+(((E>>>6)|(E<<26))^((E>>>11)|(E<<21))^((E>>>25)|(E<<7)))+((E&F)^(~E&G))+SK[i]+w[i])|0,t2=((((A>>>2)|(A<<30))^((A>>>13)|(A<<19))^((A>>>22)|(A<<10)))+((A&B)^(A&C)^(B&C)))|0;H=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0;}
+ var r=new Int32Array(8);r[0]=(s[0]+A)|0;r[1]=(s[1]+B)|0;r[2]=(s[2]+C)|0;r[3]=(s[3]+D)|0;r[4]=(s[4]+E)|0;r[5]=(s[5]+F)|0;r[6]=(s[6]+G)|0;r[7]=(s[7]+H)|0;return r;
+}
+function cont(st,b,pre){
+ var l=b.length,n=((l+9+63)>>6)<<6,m=new Uint8Array(n);m.set(b);m[l]=128;
+ var dv=new DataView(m.buffer),bits=(pre+l)*8,w=new Int32Array(64),o,i;
+ dv.setUint32(n-4,bits>>>0);dv.setUint32(n-8,Math.floor(bits/4294967296));
+ for(o=0;o<n;o+=64){for(i=0;i<16;i++)w[i]=dv.getInt32(o+i*4);st=cmp(st,w);}
+ return st;
+}
+function st2b(s){var o=new Uint8Array(32),dv=new DataView(o.buffer);for(var i=0;i<8;i++)dv.setInt32(i*4,s[i]);return o;}
+function pbkdf2js(pass,salt){
+ var enc=new TextEncoder(),k=enc.encode(pass),H0=Int32Array.from(SH),i,w=new Int32Array(64);
+ if(k.length>64)k=st2b(cont(H0,k,0));
+ var ik=new Uint8Array(64),ok=new Uint8Array(64);ik.fill(54);ok.fill(92);
+ for(i=0;i<k.length;i++){ik[i]^=k[i];ok[i]^=k[i];}
+ function blk(b){var dv=new DataView(b.buffer),x=new Int32Array(64);for(var j=0;j<16;j++)x[j]=dv.getInt32(j*4);return cmp(H0,x);}
+ var is=blk(ik),os=blk(ok),sb=enc.encode(salt),sm=new Uint8Array(sb.length+4);
+ sm.set(sb);sm[sm.length-1]=1;
+ var u=st2b(cont(os,st2b(cont(is,sm,64)),64)),dvu=new DataView(u.buffer),uw=new Int32Array(8),t=new Int32Array(8);
+ for(i=0;i<8;i++){uw[i]=dvu.getInt32(i*4);t[i]=uw[i];}
+ for(var n=1;n<150000;n++){
+  for(i=0;i<8;i++)w[i]=uw[i];w[8]=-2147483648;for(i=9;i<15;i++)w[i]=0;w[15]=768;
+  var ist=cmp(is,w);
+  for(i=0;i<8;i++)w[i]=ist[i];w[8]=-2147483648;for(i=9;i<15;i++)w[i]=0;w[15]=768;
+  uw=cmp(os,w);
+  for(i=0;i<8;i++)t[i]^=uw[i];
+ }
+ return hexOf(st2b(t));
+}
+function pw(p,salt){
+ if(!window.crypto||!crypto.subtle)return new Promise(function(res){setTimeout(function(){res(pbkdf2js(p,salt));},30);});
+ var enc=new TextEncoder();
+ return crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},k,256);}).then(hexOf);
+}
+function authGo(mod,name,pass,pass2,msg,go){
+ msg.textContent='';
+ if(shared&&!ready){msg.textContent='Gemeinsame Daten werden noch geladen. Bitte kurz warten.';return;}
+ var low=name.toLowerCase(),u=(S.users||[]).find(function(x){return x.name.toLowerCase()===low;});
+ function done(t){msg.textContent=t;go.disabled=false;}
+ go.disabled=true;
+ if(mod==='up'){
+  if(name.length<2)return done('Der Benutzername braucht mindestens 2 Zeichen.');
+  if(pass.length<6)return done('Das Passwort braucht mindestens 6 Zeichen.');
+  if(pass!==pass2)return done('Die Passwörter sind nicht gleich.');
+  if(u||(!shared&&['mia','jonas','lea','tim'].indexOf(low)>-1))return done('Dieser Benutzername ist schon vergeben.');
+  if(shared&&canW===false)return done('Du hast nur Leserechte und kannst hier kein Konto erstellen.');
+  var salt=rnd();
+  pw(pass,salt).then(function(hh){S.users=S.users||[];S.users.push({name:name,salt:salt,hash:hh});me=name;save();}).catch(function(){done('Das Konto konnte nicht erstellt werden. Der Browser unterstützt keine sichere Passwort-Prüfung.');});
+ }else{
+  var bad=function(){setTimeout(function(){done('Benutzername oder Passwort stimmt nicht.');},700);};
+  if(!u){bad();return;}
+  pw(pass,u.salt).then(function(hh){if(hh===u.hash){me=u.name;save();}else bad();}).catch(function(){done('Anmeldung nicht möglich. Der Browser unterstützt keine sichere Passwort-Prüfung.');});
+ }
+}
+function login(){
+ var msg=h('p',{class:'mut',role:'alert'},warn),up=amode==='up',
+  nm=h('input',{type:'text',maxlength:'24',required:'',autocomplete:'username','aria-label':'Benutzername'}),
+  p1=h('input',{type:'password',required:'',autocomplete:up?'new-password':'current-password','aria-label':'Passwort'}),
+  p2=h('input',{type:'password',required:'',autocomplete:'new-password','aria-label':'Passwort wiederholen'}),
+  go=h('button',{class:'b1',type:'submit'},up?'Konto erstellen':'Anmelden');
+ return h('div',{class:'box'},h('h2',{},up?'Konto erstellen':'Anmelden bei Daris'),
+  h('div',{class:'chips',role:'group','aria-label':'Anmelden oder registrieren'},[['in','Anmelden'],['up','Neu registrieren']].map(function(x){return h('button',{type:'button',class:'chip'+(amode===x[0]?' on':''),'aria-pressed':amode===x[0],onclick:function(){amode=x[0];render();}},x[1]);})),
+  h('form',{class:'form',onsubmit:function(e){e.preventDefault();authGo(amode,nm.value.trim(),p1.value,p2.value,msg,go);}},h('label',{},'Benutzername',nm),h('label',{},'Passwort',p1),up?h('label',{},'Passwort wiederholen',p2):null,msg,go),
+  shared?null:h('div',{},h('p',{class:'mut'},'Oder teste ohne Passwort als Demo-Person:'),h('div',{class:'chips'},['Mia','Jonas','Lea','Tim'].map(function(n){return h('button',{type:'button',class:'chip',onclick:function(){me=n;save();}},n);}))),
+  h('p',{class:'mut'},'Hinweis: Dieser Prototyp hat keinen eigenen Server. Das Passwort wird nur als Prüfwert im Browser-Speicher der Seite abgelegt. Nutze hier kein Passwort, das du anderswo verwendest.'));
+}
+function pwForm(){
+ var o=h('input',{type:'password',required:'',autocomplete:'current-password','aria-label':'Aktuelles Passwort'}),n=h('input',{type:'password',required:'',minlength:'6',autocomplete:'new-password','aria-label':'Neues Passwort'}),m=h('p',{class:'mut',id:'pwm',role:'status'},'');
+ return h('form',{class:'form',style:'margin-top:20px',onsubmit:function(e){e.preventDefault();
+  var u=(S.users||[]).find(function(x){return x.name===me;});
+  if(!u){m.textContent='Für deinen Namen gibt es noch kein Konto mit Passwort. Melde dich ab und registriere dich neu.';return;}
+  pw(o.value,u.salt).then(function(h0){
+   if(h0!==u.hash){m.textContent='Das aktuelle Passwort stimmt nicht.';return;}
+   var s=rnd();return pw(n.value,s).then(function(h1){u.salt=s;u.hash=h1;save();var pm=document.getElementById('pwm');if(pm)pm.textContent='Passwort geändert.';});
+  }).catch(function(){m.textContent='Das Passwort konnte nicht geändert werden.';});
+ }},h('label',{},'Aktuelles Passwort',o),h('label',{},'Neues Passwort (mindestens 6 Zeichen)',n),m,h('button',{class:'b2',type:'submit'},'Passwort ändern'));
+}
+function rel(n){var a=me.toLowerCase(),b=n.toLowerCase();return (S.friends||[]).find(function(f){var x=f.a.toLowerCase(),y=f.b.toLowerCase();return (x===a&&y===b)||(x===b&&y===a);});}
+function isFriend(n){var f=me&&rel(n);return !!f&&f.st==='ok';}
+function fid(a,b){var x=a.toLowerCase(),y=b.toLowerCase();return x<y?hex(x)+'_'+hex(y):hex(y)+'_'+hex(x);}
+function fc(e){var n=e.guests.filter(function(g){return g!==me&&isFriend(g);}).length;return n?', '+n+(n===1?' Freund dabei':' Freunde dabei'):'';}
+function delF(f){S.friends=S.friends.filter(function(x){return x.id!==f.id;});if(shared)rm(['friends/'+f.id]);save();}
+function fmsg(t){var m=document.getElementById('frm');if(m)m.textContent=t;}
+function addFriend(name,fm){
+ if(!name)return;
+ var low=name.toLowerCase(),u=(S.users||[]).find(function(x){return x.name.toLowerCase()===low;});
+ if(low===me.toLowerCase()){fm.textContent='Du kannst dich nicht selbst hinzufügen.';return;}
+ if(!u){fm.textContent='Diesen Benutzernamen gibt es bei Daris nicht. Prüfe die Schreibweise oder lade deinen Freund ein.';return;}
+ var f=rel(u.name);
+ if(f){if(f.st==='ok'){fm.textContent=u.name+' ist schon dein Freund.';return;}if(f.b===me){f.st='ok';save();fmsg('Ihr seid jetzt Freunde.');return;}fm.textContent='Die Anfrage an '+u.name+' wurde schon gesendet.';return;}
+ S.friends=S.friends||[];S.friends.push({id:fid(me,u.name),a:me,b:u.name,st:'pending'});save();fmsg('Anfrage an '+u.name+' gesendet.');
+}
+function friendsUI(){
+ if(!fbox||!S)return;
+ fbox.textContent='';
+ if(!me){fbox.append(h('div',{class:'box'},h('h2',{},'Freunde'),h('p',{class:'mut'},'Melde dich an, um Freunde hinzuzufügen.'),h('a',{class:'b1',href:'#app'},'Zur Anmeldung')));return;}
+ S.friends=S.friends||[];
+ var fm=h('p',{class:'mut',id:'frm',role:'status'},''),ni=h('input',{type:'text',maxlength:'24',required:'','aria-label':'Benutzername des Freundes'});
+ fbox.append(h('div',{class:'box'},h('h2',{},'Freund hinzufügen'),h('form',{class:'form',onsubmit:function(e){e.preventDefault();addFriend(ni.value.trim(),fm);}},h('label',{},'Benutzername deines Freundes',ni),fm,h('button',{class:'b1',type:'submit'},'Anfrage senden'))));
+ var inc=S.friends.filter(function(f){return f.st==='pending'&&f.b===me;}),out=S.friends.filter(function(f){return f.st==='pending'&&f.a===me;}),ok=S.friends.filter(function(f){return f.st==='ok'&&(f.a===me||f.b===me);});
+ if(inc.length){var b1=h('div',{class:'box'},h('h3',{},'Anfragen an dich'));inc.forEach(function(f){b1.append(h('div',{class:'tk'},h('strong',{},f.a),h('span',{class:'acts'},h('button',{type:'button',class:'b1',onclick:function(){f.st='ok';save();}},'Annehmen'),h('button',{type:'button',class:'b2',onclick:function(){delF(f);}},'Ablehnen'))));});fbox.append(b1);}
+ var b2=h('div',{class:'box'},h('h3',{},'Meine Freunde ('+ok.length+')'));
+ if(!ok.length)b2.append(h('p',{class:'mut'},'Noch keine Freunde. Schick eine Anfrage mit dem Benutzernamen.'));
+ ok.forEach(function(f){var n=f.a===me?f.b:f.a,cnt=S.events.filter(function(e){return e.guests.indexOf(n)>-1;}).length;b2.append(h('div',{class:'tk'},h('div',{},h('strong',{},n),h('span',{class:'mut'},'Dabei bei '+cnt+(cnt===1?' Event':' Events')),socialLinks(n)),h('button',{type:'button',class:'b2',onclick:function(){ask('Freund entfernen?',n+' wird aus deiner Freundesliste entfernt.','Ja, entfernen',function(){delF(f);});}},'Entfernen')));});
+ fbox.append(b2);
+ if(out.length){var b3=h('div',{class:'box'},h('h3',{},'Gesendete Anfragen'));out.forEach(function(f){b3.append(h('div',{class:'tk'},h('span',{},f.b+' (wartet auf Antwort)'),h('button',{type:'button',class:'b2',onclick:function(){delF(f);}},'Zurückziehen')));});fbox.append(b3);}
+ fbox.append(inviteBox(),socialBox());
+}
+var LINK='https://claude.ai/artifact/S8kxuniS6HJm4GJTwyoUJY';
+function socialLinks(n){
+ var u=(S.users||[]).find(function(x){return x.name===n;}),s=u&&u.social;if(!s)return null;
+ var L=[['ig','Instagram','https://www.instagram.com/'],['sc','Snapchat','https://www.snapchat.com/add/'],['tt','TikTok','https://www.tiktok.com/@']],d=h('span',{class:'mut',style:'display:flex;flex-wrap:wrap;gap:4px 14px'}),c=0;
+ L.forEach(function(x){if(s[x[0]]){c++;d.append(h('a',{href:x[2]+encodeURIComponent(s[x[0]]),target:'_blank',rel:'noopener noreferrer'},x[1]+': '+s[x[0]]));}});
+ return c?d:null;
+}
+function socialBox(){
+ var u=(S.users||[]).find(function(x){return x.name===me;}),box=h('div',{class:'box'},h('h2',{},'Social Media verknüpfen'),h('p',{class:'mut'},'Verknüpfe dein Daris-Konto mit deinen Social-Media-Profilen. Bei deinen Freunden erscheinen dann Links zu deinen Profilen. Gefunden wirst du in der App nur über deinen Benutzernamen.'));
+ if(!u){box.append(h('p',{class:'mut'},'Für deinen Namen gibt es noch kein Konto. Melde dich ab und registriere dich neu.'));return box;}
+ var s=u.social||{},f={},msg=h('p',{class:'mut',id:'smm',role:'status'},'');
+ function fld(k,l){var i=h('input',{type:'text',maxlength:'31',value:s[k]||'',placeholder:'ohne @',autocomplete:'off','aria-label':l+'-Name'});f[k]=i;return h('label',{},l,i);}
+ box.append(h('form',{class:'form',onsubmit:function(e){e.preventDefault();var o={},ok=true;['ig','sc','tt'].forEach(function(k){var v=f[k].value.trim().replace(/^@/,'');if(v&&!/^[A-Za-z0-9._]{1,30}$/.test(v))ok=false;o[k]=v;});if(!ok){msg.textContent='Erlaubt sind Buchstaben, Zahlen, Punkt und Unterstrich (bis 30 Zeichen).';return;}u.social=o;save();var m=document.getElementById('smm');if(m)m.textContent='Gespeichert.';}},fld('ig','Instagram'),fld('sc','Snapchat'),fld('tt','TikTok'),msg,h('p',{class:'mut'},'Achtung: Diese Namen sind für alle sichtbar, die diese Seite nutzen. Trag nur ein, was du teilen möchtest.'),h('button',{class:'b1',type:'submit'},'Speichern')));
+ return box;
+}
+function inviteBox(){
+ var base='Ich bin bei Daris: Events, Fahrgemeinschaften und Tickets an einem Ort. Such mich dort mit dem Benutzernamen „'+me+'“.',
+  txt=base+' '+LINK,q=encodeURIComponent(txt),msg=h('p',{class:'mut',role:'status'},''),inp=h('input',{type:'text',readonly:'',value:LINK,'aria-label':'Einladungslink'}),
+  A=function(t,href,fn){var a=h('a',{class:'b2',href:href,target:'_blank',rel:'noopener noreferrer'},t);if(fn)a.addEventListener('click',fn);return a;},
+  box=h('div',{class:'box'},h('h2',{},'Freunde einladen'),h('p',{class:'mut'},'Dein Benutzername ist „'+me+'“, so finden dich Freunde in der App. Schick ihnen den Link per Social Media oder Nachricht. Sie legen ein Konto an und du kannst sie über ihren Benutzernamen hinzufügen. Bei Instagram wird der Einladungstext kopiert, du fügst ihn dort in die Nachricht ein.')),
+  acts=h('div',{class:'acts'});
+ if(navigator.share)acts.append(h('button',{type:'button',class:'b1',onclick:function(){try{navigator.share({title:'Daris',text:base,url:LINK}).catch(function(){});}catch(e){}}},'Teilen …'));
+ acts.append(A('WhatsApp','https://wa.me/?text='+q),A('Snapchat','https://www.snapchat.com/scan?attachmentUrl='+encodeURIComponent(LINK)),A('Instagram','https://www.instagram.com/direct/new/',function(){var f=function(){msg.textContent='Einladungstext kopiert. Füge ihn in Instagram in die Nachricht ein.';},g=function(){msg.textContent='Kopiere unten den Link und füge ihn in Instagram ein.';};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(f,g);else g();}),A('Telegram','https://t.me/share/url?url='+encodeURIComponent(LINK)+'&text='+encodeURIComponent(base)),A('SMS','sms:?&body='+q),A('E-Mail','mailto:?subject='+encodeURIComponent('Komm zu Daris')+'&body='+q));
+ box.append(acts,h('div',{class:'send',style:'margin-top:12px'},inp,h('button',{type:'button',class:'b2',onclick:function(){var ok=function(){msg.textContent='Link kopiert.';},no=function(){inp.focus();inp.select();msg.textContent='Markiere den Link und kopiere ihn.';};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(LINK).then(ok,no);else no();}},'Link kopieren')),msg);
+ return box;
+}
+var drafts={};
+function stars(n){return '★'.repeat(n)+'☆'.repeat(5-n);}
+function when(at){if(!at)return '';var d=new Date(at),t=new Date(),hm=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===t.toDateString()?'heute, '+hm+' Uhr':d.toLocaleDateString('de-DE',{day:'numeric',month:'short'})+', '+hm+' Uhr';}
+function dist(l){var c=[0,0,0,0,0,0],n=l.length,b=h('div',{class:'dist'});l.forEach(function(x){c[x.stars]++;});for(var s=5;s>=1;s--)b.append(h('div',{class:'dr'},h('span',{},s+' ★'),h('span',{class:'dbar'},h('i',{style:'width:'+(n?Math.round(c[s]*100/n):0)+'%'})),h('span',{},String(c[s]))));return b;}
+function fbList(l){var w=h('ul',{class:'fbl'});l.slice().reverse().filter(function(x){return x.text;}).slice(0,8).forEach(function(x){w.append(h('li',{},h('b',{},x.from+' '),h('span',{class:'bdg'},stars(x.stars)),x.at?h('span',{class:'mut'},' '+when(x.at)):null,h('p',{},x.text)));});return w;}
+function fbPanel(name){var l=S.ratings.filter(function(x){return x.to===name;}),q=rating(name),b=h('div',{class:'fb'},h('strong',{},'Rückmeldungen zu '+name));if(!l.length){b.append(h('p',{class:'mut'},'Noch keine Rückmeldungen.'));return b;}b.append(h('p',{class:'mut'},'★ '+q.a.toFixed(1).replace('.',',')+' von 5, '+q.n+(q.n===1?' Bewertung':' Bewertungen')),dist(l),fbList(l));return b;}
+function starForm(title,cb,s0,t0){
+ var s=s0||0,bs=[],hint=h('p',{class:'mut',role:'alert'},''),txt=h('textarea',{rows:'2',maxlength:'240',placeholder:'Kurze Rückmeldung (optional)','aria-label':'Rückmeldung'}),row=h('div',{class:'stars',role:'group','aria-label':'Sterne'});
+ txt.value=t0||'';
+ function paint(){bs.forEach(function(x,j){x.className=j<s?'on':'';x.setAttribute('aria-pressed',j+1===s);});}
+ for(var i=1;i<=5;i++)(function(i){var b=h('button',{type:'button','aria-label':i+(i===1?' Stern':' Sterne'),'aria-pressed':'false',onclick:function(){s=i;hint.textContent='';paint();}},'★');bs.push(b);row.append(b);})(i);
+ paint();
+ return h('form',{class:'rate',onsubmit:function(e){e.preventDefault();if(!s){hint.textContent='Bitte wähle zuerst die Sterne.';return;}cb(s,txt.value.trim());}},h('strong',{},title),row,txt,hint,h('button',{class:'b1',type:'submit'},s0?'Bewertung speichern':'Bewertung senden'));
+}
+function rate(r){
+ var old=S.ratings.find(function(x){return x.rid===r.id&&x.from===me;}),k='re'+r.id;
+ if(old&&!chat[k])return h('div',{class:'fb'},h('p',{class:'mut'},'Deine Bewertung für '+r.driver+': '+stars(old.stars)+(old.text?', „'+old.text+'“':'')),h('button',{type:'button',class:'b2',onclick:function(){chat[k]=true;render();}},'Bewertung ändern'));
+ return starForm('Wie war die Fahrt mit '+r.driver+'?',function(s,t){var x=old||{rid:r.id,from:me,to:r.driver};x.stars=s;x.text=t;x.at=Date.now();if(!old)S.ratings.push(x);chat[k]=false;save();},old&&old.stars,old&&old.text);
+}
+function evRate(ev){
+ S.erat=S.erat||[];
+ var l=S.erat.filter(function(x){return x.eid===ev.id;}),n=l.length,a=n?l.reduce(function(s,x){return s+x.stars;},0)/n:0,mine=l.find(function(x){return x.from===me;}),k='ee'+ev.id,
+  box=h('div',{class:'box'},h('h3',{},'Event bewerten'),h('p',{class:'mut'},n?'★ '+a.toFixed(1).replace('.',',')+' von 5 ('+n+(n===1?' Bewertung':' Bewertungen')+')':'Noch keine Bewertungen.'));
+ if(n)box.append(dist(l),fbList(l));
+ if(ev.by===me)box.append(h('p',{class:'mut'},'Dein eigenes Event kannst du nicht bewerten.'));
+ else if(ev.guests.indexOf(me)<0)box.append(h('p',{class:'mut'},'Trag dich bei „Ich komme“ ein, dann kannst du das Event bewerten.'));
+ else if(mine&&!chat[k])box.append(h('p',{class:'mut'},'Deine Bewertung: '+stars(mine.stars)+(mine.text?', „'+mine.text+'“':'')),h('button',{type:'button',class:'b2',onclick:function(){chat[k]=true;render();}},'Bewertung ändern'));
+ else if(mine||chat[k])box.append(starForm('Wie war das Event?',function(s,t){var x=mine||{eid:ev.id,from:me};x.stars=s;x.text=t;x.at=Date.now();if(!mine)S.erat.push(x);chat[k]=false;save();},mine&&mine.stars,mine&&mine.text));
+ else box.append(h('button',{type:'button',class:'b1',onclick:function(){chat[k]=true;render();}},'Event bewerten'));
+ return box;
+}
+function thread(tid){return (S.chat||[]).filter(function(m){return m.tid===tid;}).sort(function(a,b){return a.at-b.at;});}
+function seenMap(){try{return JSON.parse(localStorage.getItem('daris-seen')||'{}');}catch(e){return {};}}
+function unseen(tid,leg){var all=(leg||[]).concat(thread(tid)),s=seenMap()[me+'|'+tid]||0;return all.slice(s).filter(function(x){return x.u!==me;}).length;}
+function markSeen(tid,leg){var m=seenMap();m[me+'|'+tid]=(leg||[]).length+thread(tid).length;try{localStorage.setItem('daris-seen',JSON.stringify(m));}catch(e){}}
+function chLabel(r){var n=r.msgs.length+thread(r.id).length,u=chat[r.id]?0:unseen(r.id,r.msgs);return 'Nachrichten ('+n+')'+(u?' • '+u+' neu':'');}
+function chatUI(tid,leg){
+ var all=(leg||[]).concat(thread(tid)),ul=h('ul',{class:'msgs',role:'log','aria-live':'polite','aria-label':'Nachrichten'}),
+  inp=h('textarea',{rows:'1',maxlength:'300',placeholder:'Nachricht schreiben','aria-label':'Nachricht','data-chat':tid});
+ inp.value=drafts[tid]||'';
+ inp.addEventListener('input',function(){drafts[tid]=inp.value;});
+ if(!all.length)ul.append(h('li',{class:'mut'},'Noch keine Nachrichten. Schreib die erste.'));
+ all.forEach(function(m){
+  var mine=m.u===me,li=h('li',{class:mine?'me':''},h('span',{class:'mh'},h('b',{},mine?'Du':m.u),m.at?' '+when(m.at):''),h('span',{class:'mt'},m.t));
+  if(mine&&m.id)li.append(h('button',{type:'button',class:'mx','aria-label':'Nachricht löschen',onclick:function(){S.chat=S.chat.filter(function(x){return x.id!==m.id;});if(shared)rm(['chat/'+m.id]);save();}},'Löschen'));
+  ul.append(li);
+ });
+ markSeen(tid,leg);
+ function send(){var v=inp.value.trim();if(!v)return;S.chat=S.chat||[];S.chat.push({id:uid(),tid:tid,u:me,t:v,at:Date.now()});drafts[tid]='';save();setTimeout(function(){var i=root.querySelector('[data-chat="'+tid+'"]');if(i)i.focus();},0);}
+ inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});
+ setTimeout(function(){ul.scrollTop=ul.scrollHeight;},0);
+ return h('div',{class:'chat'},ul,h('form',{class:'send',onsubmit:function(e){e.preventDefault();send();}},inp,h('button',{class:'b1',type:'submit'},'Senden')));
+}
+function evChat(ev){
+ var k='ec'+ev.id,tid='ev'+ev.id,n=thread(tid).length,u=chat[k]?0:unseen(tid,[]),box=h('div',{class:'box'},h('h3',{},'Chat der Gäste'));
+ if(ev.guests.indexOf(me)<0){box.append(h('p',{class:'mut'},'Trag dich bei „Ich komme“ ein, dann kannst du mit den anderen Gästen schreiben.'));return box;}
+ box.append(h('p',{class:'mut'},'Hier schreiben alle Gäste dieses Events miteinander.'),h('button',{type:'button',class:'b2','aria-expanded':!!chat[k],onclick:function(){chat[k]=!chat[k];render();}},(chat[k]?'Chat schließen':'Chat öffnen')+' ('+n+')'+(u?' • '+u+' neu':'')));
+ if(chat[k])box.append(chatUI(tid,[]));
+ return box;
+}
+function init(){
+ var c=window.claude;if(!c||!c.use)return;
+ c.use('db').then(function(d){if(!d)return;shared=true;S={events:[],rides:[],ratings:[],erat:[],tickets:[],users:[],friends:[],chat:[],plans:{}};connect(d);render();}).catch(function(){});
+ c.use('user').then(function(u){return Promise.resolve(u&&u.can?u.can('data.write'):null);}).then(function(v){canW=(v===true||v===false)?v:null;modeTxt();}).catch(function(){});
+}
+load();render();init();
+})();
+</script>
+<script>
+(function(){
+var car=document.getElementById('car'),road=document.getElementById('road'),de=document.documentElement,tk=false,drag=false,off=0;
+function maxS(){return Math.max(0,de.scrollHeight-window.innerHeight);}
+function room(){return Math.max(0,road.clientHeight-car.getBoundingClientRect().height);}
+function put(p){car.style.transform='translateY('+Math.round(p*room())+'px)';}
+function move(){road.style.visibility=maxS()>20?'visible':'hidden';if(drag)return;var m=maxS();put(m>0?Math.min(1,Math.max(0,window.scrollY/m)):0);}
+function req(){if(!tk){tk=true;requestAnimationFrame(function(){tk=false;move();});}}
+window.addEventListener('scroll',req,{passive:true});window.addEventListener('resize',req);window.addEventListener('load',req);
+window.addEventListener('hashchange',function(){setTimeout(move,60);setTimeout(move,300);});
+if(window.ResizeObserver)new ResizeObserver(req).observe(document.body);
+function pos(e){var r=road.getBoundingClientRect();return Math.min(1,Math.max(0,(e.clientY-off-r.top)/(room()||1)));}
+function onMove(e){if(!drag)return;e.preventDefault();var p=pos(e);put(p);de.style.scrollBehavior='auto';window.scrollTo(0,p*maxS());}
+function end(){if(!drag)return;drag=false;car.classList.remove('grab');de.style.scrollBehavior='';window.removeEventListener('pointermove',onMove);window.removeEventListener('pointerup',end);window.removeEventListener('pointercancel',end);move();}
+car.addEventListener('pointerdown',function(e){drag=true;off=e.clientY-car.getBoundingClientRect().top;car.classList.add('grab');de.style.scrollBehavior='auto';window.addEventListener('pointermove',onMove,{passive:false});window.addEventListener('pointerup',end);window.addEventListener('pointercancel',end);e.preventDefault();});
+move();
+})();
+</script>
+</body>
+</html>
